@@ -407,15 +407,15 @@ export default function FlickPosLanding() {
             href="#"
             className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap text-lg font-bold tracking-tight ${headingCls}`}
           >
-            <span
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold shadow-md ${
+            <img
+              src={heroBg}
+              alt="Flick POS"
+              className={`h-8 w-8 shrink-0 rounded-lg border object-cover shadow-md ${
                 isDark
-                  ? 'bg-gradient-to-br from-cyan-400 to-sky-600 text-slate-950 shadow-cyan-500/25'
-                  : 'bg-gradient-to-br from-sky-600 to-indigo-600 text-white shadow-sky-600/20'
+                  ? 'border-cyan-400/40 shadow-cyan-500/25'
+                  : 'border-sky-200 shadow-sky-600/15'
               }`}
-            >
-              F
-            </span>
+            />
             <span>Flick POS</span>
             <span
               className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${
@@ -1605,13 +1605,13 @@ export default function FlickPosLanding() {
         <div className="mx-auto grid max-w-6xl gap-10 px-6 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <div className={`flex items-center gap-2 text-base font-bold ${headingCls}`}>
-              <span
-                className={`flex h-7 w-7 items-center justify-center rounded-md text-xs font-extrabold ${
-                  isDark ? 'bg-cyan-400 text-slate-950' : 'bg-sky-600 text-white'
+              <img
+                src={heroBg}
+                alt="Flick POS"
+                className={`h-7 w-7 shrink-0 rounded-md border object-cover ${
+                  isDark ? 'border-cyan-400/40' : 'border-sky-200'
                 }`}
-              >
-                F
-              </span>
+              />
               Flick POS v5.5
             </div>
             <p className={`mt-3 text-xs leading-relaxed ${subTextCls}`}>
