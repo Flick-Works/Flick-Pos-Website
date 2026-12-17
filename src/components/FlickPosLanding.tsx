@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
-type PreviewTab = 'checkout' | 'khata' | 'analytics'
+type PreviewTab = 'checkout' | 'khata' | 'inventory' | 'analytics'
 
 interface CartItem {
   id: string
@@ -337,17 +337,23 @@ export default function FlickPosLanding() {
               </div>
 
               <div className="flex rounded-lg border border-slate-200 bg-slate-100/80 p-1 text-xs">
-                {(['checkout', 'khata', 'analytics'] as PreviewTab[]).map((tab) => (
+                {(['checkout', 'khata', 'inventory', 'analytics'] as PreviewTab[]).map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`rounded-md px-4 py-1.5 font-semibold transition ${
+                    className={`rounded-md px-3.5 py-1.5 font-semibold transition ${
                       activeTab === tab
                         ? 'bg-white text-slate-950 shadow-sm'
                         : 'text-slate-600 hover:text-slate-950'
                     }`}
                   >
-                    {tab === 'checkout' ? 'POS Checkout' : tab === 'khata' ? 'Khata Ledger' : 'Analytics'}
+                    {tab === 'checkout'
+                      ? 'POS Checkout'
+                      : tab === 'khata'
+                      ? 'Khata Ledger'
+                      : tab === 'inventory'
+                      ? 'Inventory'
+                      : 'Analytics'}
                   </button>
                 ))}
               </div>
@@ -456,6 +462,37 @@ export default function FlickPosLanding() {
                         <p className="font-semibold text-slate-900">{entry.name}</p>
                         <p className="font-mono-num mt-1 text-2xl font-bold text-amber-600">{entry.due}</p>
                         <p className="mt-1 text-xs text-slate-500">{entry.note}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'inventory' && (
+                <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Live Stock &amp; Low-Inventory Alerts
+                    </span>
+                    <span className="rounded-md bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
+                      2 SKUs Below Reorder Point
+                    </span>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {[
+                      { name: 'Tata Sampann Toor Dal', stock: '42 units', status: 'In Stock', tone: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
+                      { name: 'Fortune Sunlite Oil 1L', stock: '6 units', status: 'Low Stock', tone: 'text-amber-700 bg-amber-50 border-amber-200' },
+                      { name: 'Amul Gold Milk 500ml', stock: '3 units', status: 'Restock Now', tone: 'text-rose-700 bg-rose-50 border-rose-200' },
+                    ].map((sku) => (
+                      <div key={sku.name} className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${sku.tone}`}>
+                            {sku.status}
+                          </span>
+                          <span className="font-mono-num text-xs font-bold text-slate-700">{sku.stock}</span>
+                        </div>
+                        <p className="mt-2.5 text-sm font-semibold text-slate-900">{sku.name}</p>
+                        <p className="mt-1 text-xs text-slate-500">Synced with Room SQLite</p>
                       </div>
                     ))}
                   </div>
@@ -713,56 +750,198 @@ export default function FlickPosLanding() {
         </div>
 
         <div className="bento-grid grid gap-5 md:grid-cols-6">
-          <div className="bento-card rounded-2xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-3">
-            <span className="inline-block rounded-md bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-              Room SQLite + Firestore
-            </span>
-            <h3 className="mt-4 text-xl font-bold text-slate-950">Offline-First Architecture</h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Local database schema v7 ensures every transaction writes instantly on-device and syncs
-              seamlessly to your multi-tenant Firestore workspace.
+          <div className="bento-card flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-3">
+            <div>
+              <span className="inline-block rounded-md bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+                Room SQLite + Firestore
+              </span>
+              <h3 className="mt-4 text-xl font-bold text-slate-950">Offline-First Architecture</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                Local database schema v7 ensures every transaction writes instantly on-device and syncs
+                seamlessly to your multi-tenant Firestore workspace.
+              </p>
+            </div>
+            <div className="mt-5 space-y-2 rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 font-mono-num text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-600">Room SQLite Write (Bill #1048)</span>
+                <span className="font-semibold text-emerald-700">0.4 ms</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-600">Cloud Firestore Reconcile</span>
+                <span className="font-semibold text-indigo-700">Auto-Synced</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="bento-card flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-3">
+            <div>
+              <span className="inline-block rounded-md bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+                Digital Khata Ledger
+              </span>
+              <h3 className="mt-4 text-xl font-bold text-slate-950">Partial Udhaar &amp; Auto-Posting</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                Accept mixed Cash + Credit bills without manual math. Paid and due amounts are tracked
+                independently with clear transaction notes.
+              </p>
+            </div>
+            <div className="mt-5 rounded-xl border border-slate-200/80 bg-slate-50 p-3.5">
+              <div className="flex h-2.5 overflow-hidden rounded-sm bg-slate-200">
+                <div className="w-[65%] bg-emerald-500" />
+                <div className="w-[35%] bg-amber-500" />
+              </div>
+              <div className="mt-2.5 flex justify-between font-mono-num text-[11px] font-semibold">
+                <span className="text-emerald-700">Paid: ₹650 (Cash-in-Hand)</span>
+                <span className="text-amber-700">Due: ₹350 → Khata</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="bento-card flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-2">
+            <div>
+              <span className="inline-block rounded-md bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                ML Kit Vision
+              </span>
+              <h3 className="mt-4 text-lg font-bold text-slate-950">CameraX Barcode Scan</h3>
+              <p className="mt-2 text-sm text-slate-600">
+                Zero external scanners needed. Instant SKU recognition directly from your device camera.
+              </p>
+            </div>
+            <div className="mt-5 flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5">
+              <div className="flex gap-0.5">
+                {[2, 1, 3, 1, 2, 1, 3, 2, 1, 2].map((w, i) => (
+                  <div key={i} className="h-6 bg-slate-800" style={{ width: `${w * 2}px` }} />
+                ))}
+              </div>
+              <span className="font-mono-num text-[11px] font-semibold text-emerald-700">120ms scan</span>
+            </div>
+          </div>
+
+          <div className="bento-card flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-2">
+            <div>
+              <span className="inline-block rounded-md bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
+                Biometric Security
+              </span>
+              <h3 className="mt-4 text-lg font-bold text-slate-950">Role-Based Admin Locks</h3>
+              <p className="mt-2 text-sm text-slate-600">
+                Protect sensitive analytics, inventory edits, and staff payouts with Android Biometric auth.
+              </p>
+            </div>
+            <div className="mt-5 flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 font-mono-num text-[11px]">
+              <span className="font-semibold text-slate-700">Admin Vault</span>
+              <span className="rounded-sm bg-sky-100 px-2 py-0.5 font-semibold text-sky-800">Biometric Locked</span>
+            </div>
+          </div>
+
+          <div className="bento-card flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-2">
+            <div>
+              <span className="inline-block rounded-md bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700">
+                Gestural UI
+              </span>
+              <h3 className="mt-4 text-lg font-bold text-slate-950">24 Edge-to-Edge Screens</h3>
+              <p className="mt-2 text-sm text-slate-600">
+                Built with Jetpack Compose + Haze glassmorphism and GPU-accelerated navigation controls.
+              </p>
+            </div>
+            <div className="mt-5 grid grid-cols-3 gap-1.5 font-mono-num text-[10px] font-semibold text-slate-600">
+              {['POS', 'Khata', 'Stock', 'Staff', 'Charts', 'Admin'].map((screen) => (
+                <span key={screen} className="rounded-sm border border-slate-200 bg-slate-50 py-1 text-center">
+                  {screen}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Store Formats & Social Proof */}
+      <section className="border-y border-slate-200/80 bg-white py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">
+                Built For Indian Retail
+              </p>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+                Trusted across supermarkets, pharmacies &amp; multi-store franchises.
+              </h2>
+            </div>
+            <p className="font-mono-num text-xs font-semibold text-slate-500">
+              1,200+ COUNTERS POWERED BY FLICK POS ARCHITECTURE
             </p>
           </div>
 
-          <div className="bento-card rounded-2xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-3">
-            <span className="inline-block rounded-md bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
-              Digital Khata Ledger
-            </span>
-            <h3 className="mt-4 text-xl font-bold text-slate-950">Partial Udhaar &amp; Auto-Posting</h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Accept mixed Cash + Credit bills without manual math. Paid and due amounts are tracked
-              independently with clear transaction notes.
-            </p>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                title: 'Kirana & Supermarkets',
+                desc: 'Fast rush-hour scanning, loose-item billing, and neighborhood monthly Khata settlements.',
+                stat: '3.2x faster checkout',
+              },
+              {
+                title: 'Pharmacies & Wellness',
+                desc: 'Batch-level SKU lookup, low-stock alerts, and instant customer credit history.',
+                stat: '0 missed refills',
+              },
+              {
+                title: 'Hardware & Electronics',
+                desc: 'High-ticket Partial Udhaar tracking with paid vs due breakdown on every invoice.',
+                stat: '100% ledger clarity',
+              },
+              {
+                title: 'Multi-Outlet Franchises',
+                desc: 'Centralized Admin Analytics with Staff Sales History and multi-tenant Firestore sync.',
+                stat: '24 synced routes',
+              },
+            ].map((ind) => (
+              <div key={ind.title} className="rounded-2xl border border-slate-200 bg-[#FAFAFB] p-6">
+                <p className="font-mono-num text-xs font-bold text-indigo-600">{ind.stat}</p>
+                <h3 className="mt-2.5 text-base font-bold text-slate-950">{ind.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{ind.desc}</p>
+              </div>
+            ))}
           </div>
 
-          <div className="bento-card rounded-2xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-2">
-            <span className="inline-block rounded-md bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-              ML Kit Vision
-            </span>
-            <h3 className="mt-4 text-lg font-bold text-slate-950">CameraX Barcode Scan</h3>
-            <p className="mt-2 text-sm text-slate-600">
-              Zero external scanners needed. Instant SKU recognition directly from your device camera.
-            </p>
-          </div>
-
-          <div className="bento-card rounded-2xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-2">
-            <span className="inline-block rounded-md bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
-              Biometric Security
-            </span>
-            <h3 className="mt-4 text-lg font-bold text-slate-950">Role-Based Admin Locks</h3>
-            <p className="mt-2 text-sm text-slate-600">
-              Protect sensitive analytics, inventory edits, and staff payouts with Android Biometric auth.
-            </p>
-          </div>
-
-          <div className="bento-card rounded-2xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-2">
-            <span className="inline-block rounded-md bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700">
-              Gestural UI
-            </span>
-            <h3 className="mt-4 text-lg font-bold text-slate-950">24 Edge-to-Edge Screens</h3>
-            <p className="mt-2 text-sm text-slate-600">
-              Built with Jetpack Compose + Haze glassmorphism and GPU-accelerated navigation controls.
-            </p>
+          {/* Testimonials */}
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {[
+              {
+                quote:
+                  'Partial Udhaar and the Total vs Cash-in-Hand toggle solved our biggest daily closing headache. Even when internet drops, billing never stops.',
+                name: 'Rajeshwari Mart',
+                role: 'Multi-Counter Supermarket · Pune',
+                impact: '42% faster closing',
+              },
+              {
+                quote:
+                  'We replaced bulky barcode guns with Flick POS on Android tablets. ML Kit scanning + Khata auto-posting saved hours every week.',
+                name: 'Vikram Patel',
+                role: 'Franchise Owner · Ahmedabad',
+                impact: '₹0 hardware cost',
+              },
+              {
+                quote:
+                  'Offline-first Room storage with automatic Firestore sync means our rural and urban outlets run on the exact same system.',
+                name: 'Ananya Deshmukh',
+                role: 'Operations Lead · Nagpur',
+                impact: '100% uptime',
+              },
+            ].map((t) => (
+              <div
+                key={t.name}
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+              >
+                <div>
+                  <span className="inline-block rounded-md bg-emerald-50 px-2.5 py-0.5 font-mono-num text-[11px] font-semibold text-emerald-700">
+                    {t.impact}
+                  </span>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-700">“{t.quote}”</p>
+                </div>
+                <div className="mt-5 border-t border-slate-100 pt-4">
+                  <p className="text-sm font-bold text-slate-950">{t.name}</p>
+                  <p className="text-xs text-slate-500">{t.role}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -938,16 +1117,54 @@ export default function FlickPosLanding() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white py-10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 text-xs text-slate-500 sm:flex-row">
-          <div className="flex items-center gap-2 font-semibold text-slate-800">
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-600 text-[11px] font-bold text-white">
-              F
-            </span>
-            Flick POS v5.5
+      <footer className="border-t border-slate-200 bg-white py-14">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <div className="flex items-center gap-2 text-base font-bold text-slate-950">
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-indigo-600 text-xs font-bold text-white">
+                F
+              </span>
+              Flick POS v5.5
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-slate-500">
+              Offline-first multi-tenant Point-of-Sale, inventory management, and digital Khata
+              software engineered for modern retail &amp; franchises.
+            </p>
           </div>
-          <p>Offline-First Multi-Tenant POS, Inventory &amp; Digital Khata SaaS.</p>
-          <p>© {new Date().getFullYear()} Flick POS</p>
+
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">Product</h4>
+            <ul className="mt-3 space-y-2 text-xs text-slate-600">
+              <li><a href="#preview" className="hover:text-slate-950">Interactive Simulator</a></li>
+              <li><a href="#workflow" className="hover:text-slate-950">Scroll Workflow</a></li>
+              <li><a href="#capabilities" className="hover:text-slate-950">Capabilities</a></li>
+              <li><a href="#pricing" className="hover:text-slate-950">SaaS Pricing</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">Architecture</h4>
+            <ul className="mt-3 space-y-2 font-mono-num text-xs text-slate-600">
+              <li>Room SQLite (Schema v7)</li>
+              <li>Cloud Firestore Sync</li>
+              <li>CameraX + Google ML Kit</li>
+              <li>Android 7.0+ (API 24–37)</li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">Contact</h4>
+            <ul className="mt-3 space-y-2 text-xs text-slate-600">
+              <li><a href="mailto:hello@flickpos.in" className="hover:text-slate-950">hello@flickpos.in</a></li>
+              <li><a href="#faq" className="hover:text-slate-950">Technical FAQ</a></li>
+              <li><a href="#cta" className="hover:text-slate-950">Request Live Demo</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center justify-between gap-3 border-t border-slate-100 px-6 pt-6 text-xs text-slate-500 sm:flex-row">
+          <p>© {new Date().getFullYear()} Flick Works. All rights reserved.</p>
+          <p className="font-mono-num">Production Release v5.5 • Built for Retail</p>
         </div>
       </footer>
     </div>
