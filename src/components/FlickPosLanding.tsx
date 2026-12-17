@@ -232,7 +232,7 @@ export default function FlickPosLanding() {
 
       {/* Daylight Ambient Mesh */}
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[760px] bg-dot-grid [mask-image:radial-gradient(ellipse_75%_65%_at_50%_15%,#000_55%,transparent_100%)]" />
-      <div className="pointer-events-none absolute left-1/2 top-[-120px] -z-10 h-[440px] w-[860px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-indigo-200/45 via-sky-100/50 to-emerald-100/45 blur-3xl" />
+      <div className="pointer-events-none absolute left-1/2 top-[-120px] -z-10 h-[440px] w-[860px] -translate-x-1/2 rounded-3xl bg-gradient-to-tr from-indigo-200/45 via-sky-100/50 to-emerald-100/45 blur-3xl" />
 
       {/* Navbar */}
       <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl">
@@ -242,7 +242,7 @@ export default function FlickPosLanding() {
               F
             </span>
             <span>Flick POS</span>
-            <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+            <span className="rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
               v5.5
             </span>
           </a>
@@ -264,7 +264,7 @@ export default function FlickPosLanding() {
             </a>
             <a
               href="#cta"
-              className="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
+              className="rounded-lg bg-slate-950 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
             >
               Book Live Demo
             </a>
@@ -274,10 +274,10 @@ export default function FlickPosLanding() {
 
       {/* Hero Section */}
       <section className="mx-auto max-w-6xl px-6 pb-14 pt-16 text-center md:pt-24">
-        <div className="hero-anim mb-6 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm">
+        <div className="hero-anim mb-6 inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm">
           <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-sm bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-sm bg-emerald-500" />
           </span>
           Flick POS v5.5 • Offline-First Multi-Tenant Retail OS
         </div>
@@ -298,13 +298,13 @@ export default function FlickPosLanding() {
         <div className="hero-anim mt-8 flex flex-wrap items-center justify-center gap-3.5">
           <a
             href="#pricing"
-            className="rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:-translate-y-0.5 hover:bg-indigo-700"
+            className="rounded-lg bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:-translate-y-0.5 hover:bg-indigo-700"
           >
             Start 14-Day Free Trial
           </a>
           <a
             href="#preview"
-            className="rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
+            className="rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
           >
             Try Interactive Simulator ↓
           </a>
@@ -317,16 +317,16 @@ export default function FlickPosLanding() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5">
-                  <span className="h-3 w-3 rounded-full bg-rose-400" />
-                  <span className="h-3 w-3 rounded-full bg-amber-400" />
-                  <span className="h-3 w-3 rounded-full bg-emerald-400" />
+                  <span className="h-3 w-3 rounded-sm bg-rose-400" />
+                  <span className="h-3 w-3 rounded-sm bg-amber-400" />
+                  <span className="h-3 w-3 rounded-sm bg-emerald-400" />
                 </div>
                 <span className="text-xs font-semibold text-slate-500">
                   Counter #01 • {isOffline ? 'Offline Mode (Room SQLite)' : 'Cloud Synced (Firestore)'}
                 </span>
                 <button
                   onClick={() => setIsOffline(!isOffline)}
-                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                  className={`rounded-md border px-2.5 py-0.5 text-[11px] font-semibold transition ${
                     isOffline
                       ? 'border-amber-200 bg-amber-50 text-amber-700'
                       : 'border-emerald-200 bg-emerald-50 text-emerald-700'
@@ -336,12 +336,12 @@ export default function FlickPosLanding() {
                 </button>
               </div>
 
-              <div className="flex rounded-full border border-slate-200 bg-slate-100/80 p-1 text-xs">
+              <div className="flex rounded-lg border border-slate-200 bg-slate-100/80 p-1 text-xs">
                 {(['checkout', 'khata', 'analytics'] as PreviewTab[]).map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`rounded-full px-4 py-1.5 font-semibold transition ${
+                    className={`rounded-md px-4 py-1.5 font-semibold transition ${
                       activeTab === tab
                         ? 'bg-white text-slate-950 shadow-sm'
                         : 'text-slate-600 hover:text-slate-950'
@@ -364,7 +364,7 @@ export default function FlickPosLanding() {
                       </span>
                       <button
                         onClick={handleSimulateScan}
-                        className="rounded-full bg-slate-950 px-3 py-1 text-xs font-semibold text-white transition hover:bg-indigo-600"
+                        className="rounded-md bg-slate-950 px-3 py-1 text-xs font-semibold text-white transition hover:bg-indigo-600"
                       >
                         + Simulate Barcode Scan
                       </button>
@@ -396,7 +396,7 @@ export default function FlickPosLanding() {
                         </span>
                         <button
                           onClick={() => setPartialUdhaar(!partialUdhaar)}
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                          className={`rounded-md px-2.5 py-0.5 text-[11px] font-semibold transition ${
                             partialUdhaar
                               ? 'bg-amber-100 text-amber-800'
                               : 'bg-emerald-100 text-emerald-800'
@@ -423,7 +423,7 @@ export default function FlickPosLanding() {
                     </div>
 
                     <div className="mt-6">
-                      <div className="rounded-full bg-indigo-600 py-2.5 text-center text-xs font-semibold text-white shadow-md shadow-indigo-600/20">
+                      <div className="rounded-lg bg-indigo-600 py-2.5 text-center text-xs font-semibold text-white shadow-md shadow-indigo-600/20">
                         {isOffline ? 'Save Offline to Room SQLite' : 'Complete & Sync Bill'}
                       </div>
                       <p className="mt-2 text-center text-[11px] text-slate-500">
@@ -442,7 +442,7 @@ export default function FlickPosLanding() {
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                       Digital Khata &amp; Udhaar Auto-Posting
                     </span>
-                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                    <span className="rounded-md bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
                       3 Active Credit Accounts
                     </span>
                   </div>
@@ -470,7 +470,7 @@ export default function FlickPosLanding() {
                     </span>
                     <button
                       onClick={() => setCashOnly(!cashOnly)}
-                      className="rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
+                      className="rounded-md border border-indigo-200 bg-indigo-50 px-3.5 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
                     >
                       Toggle: {cashOnly ? 'Cash-in-Hand Only' : 'Total Billed Revenue'}
                     </button>
@@ -521,7 +521,7 @@ export default function FlickPosLanding() {
           ].map((tech, idx) => (
             <span key={idx} className="flex items-center gap-12 whitespace-nowrap">
               <span>{tech}</span>
-              <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
+              <span className="h-1.5 w-1.5 rounded-sm bg-indigo-400" />
             </span>
           ))}
         </div>
@@ -585,7 +585,7 @@ export default function FlickPosLanding() {
                       STEP {step.num} • {step.tag}
                     </span>
                     <span
-                      className={`h-2.5 w-2.5 rounded-full transition ${
+                      className={`h-2.5 w-2.5 rounded-sm transition ${
                         isActive ? 'bg-indigo-600 ring-4 ring-indigo-100' : 'bg-slate-300'
                       }`}
                     />
@@ -604,7 +604,7 @@ export default function FlickPosLanding() {
                 <span className="font-mono-num text-xs font-semibold text-slate-500">
                   FLICK POS LIVE MODULE • {WORKFLOW_STEPS[activeStep].num}/04
                 </span>
-                <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+                <span className="rounded-md bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
                   {WORKFLOW_STEPS[activeStep].tag}
                 </span>
               </div>
@@ -638,8 +638,8 @@ export default function FlickPosLanding() {
                         <span>Bill #1048 (Saved Locally)</span>
                         <span className="text-emerald-600">Queued for Sync</span>
                       </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                        <div className="h-full w-full rounded-full bg-emerald-500" />
+                      <div className="h-2 overflow-hidden rounded-sm bg-slate-100">
+                        <div className="h-full w-full rounded-sm bg-emerald-500" />
                       </div>
                       <p className="text-slate-500">Auto-pushes to Cloud Firestore on reconnect.</p>
                     </div>
@@ -650,7 +650,7 @@ export default function FlickPosLanding() {
                   <div className="space-y-3">
                     <div className="rounded-xl border border-slate-200 bg-white p-4">
                       <p className="text-xs font-semibold text-slate-500">Split Checkout Breakdown</p>
-                      <div className="mt-3 flex h-4 overflow-hidden rounded-full bg-slate-100">
+                      <div className="mt-3 flex h-4 overflow-hidden rounded-sm bg-slate-100">
                         <div className="w-[65%] bg-emerald-500" />
                         <div className="w-[35%] bg-amber-500" />
                       </div>
@@ -693,7 +693,7 @@ export default function FlickPosLanding() {
                 </div>
                 <a
                   href="#pricing"
-                  className="rounded-full bg-slate-950 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-600"
+                  className="rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-600"
                 >
                   Deploy on Your Counter
                 </a>
@@ -713,8 +713,8 @@ export default function FlickPosLanding() {
         </div>
 
         <div className="bento-grid grid gap-5 md:grid-cols-6">
-          <div className="bento-card rounded-3xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-3">
-            <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+          <div className="bento-card rounded-2xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-3">
+            <span className="inline-block rounded-md bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
               Room SQLite + Firestore
             </span>
             <h3 className="mt-4 text-xl font-bold text-slate-950">Offline-First Architecture</h3>
@@ -724,8 +724,8 @@ export default function FlickPosLanding() {
             </p>
           </div>
 
-          <div className="bento-card rounded-3xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-3">
-            <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+          <div className="bento-card rounded-2xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-3">
+            <span className="inline-block rounded-md bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
               Digital Khata Ledger
             </span>
             <h3 className="mt-4 text-xl font-bold text-slate-950">Partial Udhaar &amp; Auto-Posting</h3>
@@ -735,8 +735,8 @@ export default function FlickPosLanding() {
             </p>
           </div>
 
-          <div className="bento-card rounded-3xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-2">
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+          <div className="bento-card rounded-2xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-2">
+            <span className="inline-block rounded-md bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
               ML Kit Vision
             </span>
             <h3 className="mt-4 text-lg font-bold text-slate-950">CameraX Barcode Scan</h3>
@@ -745,8 +745,8 @@ export default function FlickPosLanding() {
             </p>
           </div>
 
-          <div className="bento-card rounded-3xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-2">
-            <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
+          <div className="bento-card rounded-2xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-2">
+            <span className="inline-block rounded-md bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
               Biometric Security
             </span>
             <h3 className="mt-4 text-lg font-bold text-slate-950">Role-Based Admin Locks</h3>
@@ -755,13 +755,13 @@ export default function FlickPosLanding() {
             </p>
           </div>
 
-          <div className="bento-card rounded-3xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-2">
-            <span className="rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700">
+          <div className="bento-card rounded-2xl border border-slate-200/90 bg-white p-7 shadow-xs md:col-span-2">
+            <span className="inline-block rounded-md bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700">
               Gestural UI
             </span>
             <h3 className="mt-4 text-lg font-bold text-slate-950">24 Edge-to-Edge Screens</h3>
             <p className="mt-2 text-sm text-slate-600">
-              Built with Jetpack Compose + Haze glassmorphism and GPU-accelerated navigation pills.
+              Built with Jetpack Compose + Haze glassmorphism and GPU-accelerated navigation controls.
             </p>
           </div>
         </div>
@@ -778,10 +778,10 @@ export default function FlickPosLanding() {
           </div>
           <button
             onClick={() => setQuarterly(!quarterly)}
-            className="flex items-center gap-2.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-slate-300"
+            className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-slate-300"
           >
             <span>{quarterly ? 'Quarterly Billing (Save 20%)' : 'Monthly Billing'}</span>
-            <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[10px] text-white">
+            <span className="rounded-md bg-indigo-600 px-2.5 py-0.5 text-[10px] text-white">
               Switch
             </span>
           </button>
@@ -841,7 +841,7 @@ export default function FlickPosLanding() {
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-bold text-slate-950">{plan.name}</h3>
                   {plan.featured && (
-                    <span className="rounded-full bg-indigo-600 px-3 py-0.5 text-[11px] font-semibold text-white">
+                    <span className="rounded-md bg-indigo-600 px-3 py-0.5 text-[11px] font-semibold text-white">
                       Most Popular
                     </span>
                   )}
@@ -856,7 +856,7 @@ export default function FlickPosLanding() {
                 <ul className="mt-6 space-y-3 text-sm text-slate-700">
                   {plan.features.map((feat) => (
                     <li key={feat} className="flex items-center gap-2.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-sm bg-emerald-100 text-xs font-bold text-emerald-700">
                         ✓
                       </span>
                       {feat}
@@ -866,7 +866,7 @@ export default function FlickPosLanding() {
               </div>
               <a
                 href="#cta"
-                className={`mt-8 block rounded-full py-3 text-center text-sm font-semibold transition ${
+                className={`mt-8 block rounded-lg py-3 text-center text-sm font-semibold transition ${
                   plan.featured
                     ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20 hover:bg-indigo-700'
                     : 'border border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100'
@@ -923,13 +923,13 @@ export default function FlickPosLanding() {
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <a
               href="mailto:hello@flickpos.in"
-              className="rounded-full bg-white px-7 py-3 text-sm font-bold text-slate-950 shadow-lg transition hover:bg-indigo-50"
+              className="rounded-lg bg-white px-7 py-3 text-sm font-bold text-slate-950 shadow-lg transition hover:bg-indigo-50"
             >
               Request Live Demo
             </a>
             <a
               href="#preview"
-              className="rounded-full border border-white/30 bg-white/10 px-7 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
+              className="rounded-lg border border-white/30 bg-white/10 px-7 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
             >
               Back to Simulator
             </a>
