@@ -385,7 +385,7 @@ export default function FlickPosLanding() {
   const kickerCls = isDark ? 'text-cyan-400' : 'text-sky-600'
 
   return (
-    <div ref={rootRef} className={`relative min-h-screen transition-colors duration-300 ${pageBg}`}>
+    <div ref={rootRef} className={`relative min-h-screen overflow-x-clip transition-colors duration-300 ${pageBg}`}>
       {/* Top Scroll Progress Bar */}
       <div className={`fixed inset-x-0 top-0 z-[60] h-[3px] ${isDark ? 'bg-slate-900/80' : 'bg-slate-200/70'}`}>
         <div
@@ -403,10 +403,10 @@ export default function FlickPosLanding() {
           isDark ? 'border-cyan-400/15 bg-[#050B16]/80' : 'border-slate-200/90 bg-white/85'
         }`}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3.5">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 sm:py-3.5">
           <a
             href="#"
-            className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap text-lg font-bold tracking-tight ${headingCls}`}
+            className={`flex shrink-0 items-center gap-2 whitespace-nowrap text-base font-bold tracking-tight sm:gap-2.5 sm:text-lg ${headingCls}`}
           >
             <img
               src={heroBg}
@@ -419,7 +419,7 @@ export default function FlickPosLanding() {
             />
             <span>Flick POS</span>
             <span
-              className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${
+              className={`hidden rounded-md border px-2 py-0.5 text-[10px] font-semibold sm:inline-block ${
                 isDark
                   ? 'border-cyan-400/30 bg-cyan-500/10 text-cyan-300'
                   : 'border-sky-200 bg-sky-50 text-sky-700'
@@ -451,30 +451,31 @@ export default function FlickPosLanding() {
             </a>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+          <div className="flex shrink-0 items-center gap-2 whitespace-nowrap sm:gap-2.5">
             {/* White / Dark Mode Toggle */}
             <button
               type="button"
               onClick={() => setIsDark(!isDark)}
               aria-label="Toggle color mode"
-              className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+              className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition sm:px-3 ${
                 isDark
                   ? 'border-cyan-400/30 bg-[#0A162B] text-cyan-200 hover:border-cyan-300/60'
                   : 'border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200'
               }`}
             >
-              <span>{isDark ? '☀ Light Mode' : '☾ Dark Mode'}</span>
+              <span>{isDark ? '☀' : '☾'}</span>
+              <span className="hidden sm:inline">{isDark ? 'Light Mode' : 'Dark Mode'}</span>
             </button>
 
             <a
               href="#cta"
-              className={`rounded-lg px-4 py-2 text-sm font-bold shadow-sm transition ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-bold shadow-sm transition sm:px-4 sm:py-2 sm:text-sm ${
                 isDark
                   ? 'bg-cyan-400 text-slate-950 hover:bg-cyan-300'
                   : 'bg-slate-950 text-white hover:bg-sky-600'
               }`}
             >
-              Book Live Demo
+              <span className="hidden sm:inline">Book Live </span>Demo
             </a>
           </div>
         </div>
