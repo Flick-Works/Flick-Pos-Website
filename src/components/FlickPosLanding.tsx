@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import heroBg from '../assets/pos-wallpaper.svg'
+import flickLogo from '../assets/flick-pos-logo.jpg'
 
 gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ ignoreMobileResize: true })
@@ -73,7 +74,7 @@ const FAQS = [
     a: 'During checkout, Flick POS stores paidAmount and dueAmount separately. Only the unpaid dueAmount is posted to the customer’s Khata ledger along with a bill note showing the total bill and paid portion.',
   },
   {
-    q: 'What is the Total vs Cash-in-Hand toggle in v5.5?',
+    q: 'What is the Total vs Cash-in-Hand toggle?',
     a: 'Staff Sales History, Counter Analytics, and Admin Analytics include an in-card Total / Cash toggle. It lets owners instantly verify physical cash collected in the drawer versus total billed revenue including Udhaar and online payments.',
   },
   {
@@ -409,7 +410,7 @@ export default function FlickPosLanding() {
             className={`flex shrink-0 items-center gap-2 whitespace-nowrap text-base font-bold tracking-tight sm:gap-2.5 sm:text-lg ${headingCls}`}
           >
             <img
-              src={heroBg}
+              src={flickLogo}
               alt="Flick POS"
               className={`h-8 w-8 shrink-0 rounded-lg border object-cover shadow-md ${
                 isDark
@@ -418,15 +419,6 @@ export default function FlickPosLanding() {
               }`}
             />
             <span>Flick POS</span>
-            <span
-              className={`hidden rounded-md border px-2 py-0.5 text-[10px] font-semibold sm:inline-block ${
-                isDark
-                  ? 'border-cyan-400/30 bg-cyan-500/10 text-cyan-300'
-                  : 'border-sky-200 bg-sky-50 text-sky-700'
-              }`}
-            >
-              v5.5
-            </span>
           </a>
 
           <nav
@@ -514,7 +506,7 @@ export default function FlickPosLanding() {
           <div className="hero-copy-layer relative z-10 mx-auto max-w-4xl px-6 text-center">
             <div className="hero-anim mb-6 inline-flex items-center gap-2 rounded-md border border-cyan-300/35 bg-[#071426]/80 px-3.5 py-1.5 text-xs font-semibold text-cyan-200 backdrop-blur-md">
               <span className="h-2 w-2 rounded-sm bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />
-              Flick POS v5.5 • Offline-First Multi-Tenant Retail OS
+              Flick POS • Offline-First Multi-Tenant Retail OS
             </div>
 
             <h1 className="hero-anim text-4xl font-extrabold tracking-tight text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.65)] sm:text-6xl sm:leading-[1.06]">
@@ -1108,7 +1100,7 @@ export default function FlickPosLanding() {
                       </div>
                     </div>
                     <div className={`rounded-xl border px-4 py-3 text-xs font-medium ${innerTileBg} ${subTextCls}`}>
-                      Matches Staff Sales History, Counter Analytics &amp; Admin Analytics in v5.5.
+                      Matches Staff Sales History, Counter Analytics &amp; Admin Analytics.
                     </div>
                   </div>
                 )}
@@ -1531,7 +1523,7 @@ export default function FlickPosLanding() {
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-sm text-cyan-100/85 sm:text-base">
               Experience offline-first billing, automated Khata tracking, and real-time multi-store
-              Cloud Firestore sync with Flick POS v5.5.
+              Cloud Firestore sync with Flick POS.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
               <a
@@ -1561,13 +1553,13 @@ export default function FlickPosLanding() {
           <div>
             <div className={`flex items-center gap-2 text-base font-bold ${headingCls}`}>
               <img
-                src={heroBg}
+                src={flickLogo}
                 alt="Flick POS"
                 className={`h-7 w-7 shrink-0 rounded-md border object-cover ${
                   isDark ? 'border-cyan-400/40' : 'border-sky-200'
                 }`}
               />
-              Flick POS v5.5
+              Flick POS
             </div>
             <p className={`mt-3 text-xs leading-relaxed ${subTextCls}`}>
               Offline-first multi-tenant Point-of-Sale, inventory management, and digital Khata
@@ -1611,7 +1603,7 @@ export default function FlickPosLanding() {
           }`}
         >
           <p>© {new Date().getFullYear()} Flick Works. All rights reserved.</p>
-          <p className="font-mono-num">Production Release v5.5 • Built for Retail</p>
+          <p className="font-mono-num">Production Release • Built for Retail</p>
         </div>
       </footer>
     </div>
