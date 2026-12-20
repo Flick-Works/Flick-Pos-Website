@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import heroBg from '../assets/hero-bg.jpg'
+import heroBg from '../assets/pos-wallpaper.svg'
 
 gsap.registerPlugin(ScrollTrigger)
+ScrollTrigger.config({ ignoreMobileResize: true })
 
 type PreviewTab = 'checkout' | 'khata' | 'inventory' | 'analytics'
 
@@ -485,12 +486,12 @@ export default function FlickPosLanding() {
         onMouseMove={handleHeroMouseMove}
         className="hero-sticky-stage relative h-[185vh]"
       >
-        <div className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden [perspective:1400px]">
-          {/* Layer 1: Moonlit Artwork with 3D Scroll Zoom + Mouse Tilt */}
-          <div className="hero-bg-tilt pointer-events-none absolute inset-[-4%] [transform-style:preserve-3d]">
+        <div className="sticky top-0 flex h-svh w-full items-center justify-center overflow-hidden [perspective:1400px]">
+          {/* Layer 1: POS Wallpaper with 3D Scroll Zoom + Mouse Tilt */}
+          <div className="hero-bg-tilt pointer-events-none absolute inset-0 sm:inset-[-4%] [transform-style:preserve-3d]">
             <img
               src={heroBg}
-              alt="Moonlit horizon backdrop"
+              alt="Flick POS dark tech backdrop"
               className="hero-bg-layer h-full w-full object-cover object-center will-change-transform"
             />
           </div>

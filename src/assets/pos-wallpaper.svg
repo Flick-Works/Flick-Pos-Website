@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Flick POS futuristic dark retail wallpaper">
+  <defs>
+    <radialGradient id="g1" cx="72%" cy="28%" r="55%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.28" />
+      <stop offset="48%" stop-color="#0284c7" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#050b16" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="g2" cx="22%" cy="78%" r="48%">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#050b16" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0" />
+      <stop offset="45%" stop-color="#22d3ee" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.2" />
+    </linearGradient>
+    <linearGradient id="areaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#050b16" stop-opacity="0" />
+    </linearGradient>
+    <pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse">
+      <path d="M 56 0 L 0 0 0 56" fill="none" stroke="#94a3b8" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="900" fill="#050b16" />
+  <rect width="1600" height="900" fill="url(#grid)" />
+  <rect width="1600" height="900" fill="url(#g1)" />
+  <rect width="1600" height="900" fill="url(#g2)" />
+
+  <!-- Large Ambient Analytics Curve -->
+  <path d="M 0 690 C 200 660, 340 580, 520 590 C 700 600, 820 460, 1020 430 C 1220 400, 1380 280, 1600 220 L 1600 900 L 0 900 Z" fill="url(#areaGrad)" />
+  <path d="M 0 690 C 200 660, 340 580, 520 590 C 700 600, 820 460, 1020 430 C 1220 400, 1380 280, 1600 220" fill="none" stroke="url(#lineGrad)" stroke-width="3" />
+
+  <!-- Floating Glass POS Terminal Card (Right Background) -->
+  <g transform="translate(990, 185) rotate(-5)" opacity="0.58">
+    <rect width="430" height="290" rx="22" fill="#0b1220" fill-opacity="0.72" stroke="#22d3ee" stroke-opacity="0.28" stroke-width="1.5" />
+    <rect x="24" y="24" width="120" height="12" rx="6" fill="#22d3ee" fill-opacity="0.45" />
+    <rect x="24" y="54" width="200" height="26" rx="8" fill="#f8fafc" fill-opacity="0.12" />
+    <rect x="24" y="102" width="382" height="1" fill="#334155" fill-opacity="0.5" />
+    <rect x="24" y="124" width="190" height="10" rx="5" fill="#94a3b8" fill-opacity="0.28" />
+    <rect x="330" y="124" width="76" height="10" rx="5" fill="#22d3ee" fill-opacity="0.4" />
+    <rect x="24" y="154" width="160" height="10" rx="5" fill="#94a3b8" fill-opacity="0.22" />
+    <rect x="330" y="154" width="76" height="10" rx="5" fill="#22d3ee" fill-opacity="0.32" />
+    <rect x="24" y="184" width="220" height="10" rx="5" fill="#94a3b8" fill-opacity="0.22" />
+    <rect x="330" y="184" width="76" height="10" rx="5" fill="#22d3ee" fill-opacity="0.32" />
+    <rect x="24" y="222" width="382" height="42" rx="12" fill="#22d3ee" fill-opacity="0.2" stroke="#22d3ee" stroke-opacity="0.4" />
+  </g>
+
+  <!-- Floating Barcode Scanner Card (Left Background) -->
+  <g transform="translate(130, 240) rotate(4)" opacity="0.48">
+    <rect width="260" height="165" rx="18" fill="#0b1220" fill-opacity="0.7" stroke="#38bdf8" stroke-opacity="0.25" stroke-width="1.5" />
+    <g fill="#22d3ee" fill-opacity="0.42" transform="translate(36, 46)">
+      <rect x="0" y="0" width="4" height="58" /><rect x="9" y="0" width="2" height="58" />
+      <rect x="16" y="0" width="8" height="58" /><rect x="29" y="0" width="3" height="58" />
+      <rect x="38" y="0" width="6" height="58" /><rect x="50" y="0" width="2" height="58" />
+      <rect x="58" y="0" width="10" height="58" /><rect x="74" y="0" width="3" height="58" />
+      <rect x="83" y="0" width="5" height="58" /><rect x="94" y="0" width="8" height="58" />
+      <rect x="108" y="0" width="2" height="58" /><rect x="116" y="0" width="6" height="58" />
+      <rect x="128" y="0" width="4" height="58" /><rect x="138" y="0" width="9" height="58" />
+      <rect x="153" y="0" width="3" height="58" /><rect x="162" y="0" width="6" height="58" />
+      <rect x="174" y="0" width="4" height="58" /><rect x="182" y="0" width="6" height="58" />
+    </g>
+    <line x1="22" y1="75" x2="238" y2="75" stroke="#22d3ee" stroke-width="2" stroke-opacity="0.85" />
+    <rect x="36" y="122" width="110" height="8" rx="4" fill="#94a3b8" fill-opacity="0.28" />
+  </g>
+</svg>
