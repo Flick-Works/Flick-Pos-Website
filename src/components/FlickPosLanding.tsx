@@ -1344,53 +1344,6 @@ export default function FlickPosLanding() {
             ))}
           </div>
 
-          {/* Testimonials */}
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {[
-              {
-                quote:
-                  'Partial Udhaar and the Total vs Cash-in-Hand toggle solved our biggest daily closing headache. Even when internet drops, billing never stops.',
-                name: 'Rajeshwari Mart',
-                role: 'Multi-Counter Supermarket • Pune',
-                impact: '42% faster closing',
-              },
-              {
-                quote:
-                  'We replaced bulky barcode guns with Flick POS on Android tablets. ML Kit scanning + Khata auto-posting saved hours every week.',
-                name: 'Vikram Patel',
-                role: 'Franchise Owner • Ahmedabad',
-                impact: '₹0 hardware cost',
-              },
-              {
-                quote:
-                  'Offline-first Room storage with automatic Firestore sync means our rural and urban outlets run on the exact same system.',
-                name: 'Ananya Deshmukh',
-                role: 'Operations Lead • Nagpur',
-                impact: '100% uptime',
-              },
-            ].map((t) => (
-              <div key={t.name} className={`flex flex-col justify-between rounded-2xl border p-6 ${cardBg}`}>
-                <div>
-                  <span
-                    className={`inline-block rounded-md border px-2.5 py-0.5 font-mono-num text-[11px] font-semibold ${
-                      isDark
-                        ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300'
-                        : 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                    }`}
-                  >
-                    {t.impact}
-                  </span>
-                  <p className={`mt-3 text-sm leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                    “{t.quote}”
-                  </p>
-                </div>
-                <div className={`mt-5 border-t pt-4 ${isDark ? 'border-cyan-300/10' : 'border-slate-100'}`}>
-                  <p className={`text-sm font-bold ${headingCls}`}>{t.name}</p>
-                  <p className={`text-xs ${subTextCls}`}>{t.role}</p>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -1426,7 +1379,7 @@ export default function FlickPosLanding() {
           {[
             {
               name: 'Starter Store',
-              price: quarterly ? '₹399' : '₹499',
+              price: '₹99',
               unit: '/mo',
               desc: 'For single-counter retail shops moving to smart digital billing.',
               features: [
@@ -1439,7 +1392,7 @@ export default function FlickPosLanding() {
             },
             {
               name: 'Growth Retail',
-              price: quarterly ? '₹1,199' : '₹1,499',
+              price: '₹399',
               unit: '/mo',
               desc: 'For growing stores needing multi-staff, analytics & cloud sync.',
               features: [
