@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import heroBg from '../assets/pos-wallpaper.svg'
+import posDashboardBg from '../assets/pos-dashboard-background.png'
 import flickLogo from '../assets/flick-pos-logo.jpg'
+import '../flick-site.css'
 
 gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ ignoreMobileResize: true })
@@ -33,34 +34,34 @@ const WORKFLOW_STEPS = [
   {
     num: '01',
     tag: 'CameraX + ML Kit',
-    title: 'Point, scan, and add to cart in milliseconds.',
-    desc: 'Built-in Google ML Kit vision turns any Android phone or tablet into a dedicated barcode terminal—no external scanner gun needed.',
-    metric: '120ms',
-    metricLabel: 'Average scan-to-cart time',
+    title: 'Point, scan, and add an item to the bill.',
+    desc: 'CameraX and Google ML Kit turn an Android phone or tablet into a barcode scanner.',
+    metric: 'CameraX',
+    metricLabel: 'Barcode scanning on Android',
   },
   {
     num: '02',
     tag: 'Offline-First Engine',
-    title: 'Wi-Fi drops. Your billing counter never does.',
-    desc: 'Every bill writes directly to local Room SQLite (schema v7) with zero network wait, then auto-syncs to Cloud Firestore the instant signal returns.',
-    metric: '0ms',
-    metricLabel: 'Local checkout latency',
+    title: 'Billing continues when Wi-Fi drops.',
+    desc: 'Bills are stored on-device in Room SQLite and sync to Cloud Firestore when the connection returns.',
+    metric: 'Offline',
+    metricLabel: 'Local Room SQLite storage',
   },
   {
     num: '03',
     tag: 'Split Cash & Khata',
     title: 'Split Cash, Online, and Partial Udhaar on one bill.',
-    desc: 'Collect partial payment at the counter and let Flick POS post only the remaining dueAmount to the customer’s Khata ledger with full bill notes.',
-    metric: '100%',
-    metricLabel: 'Automated due posting',
+    desc: 'Record a partial payment at checkout and keep the remaining amount on the customer’s Khata ledger.',
+    metric: 'Paid + due',
+    metricLabel: 'Separate checkout amounts',
   },
   {
     num: '04',
     tag: 'Cash-in-Hand Clarity',
     title: 'Know Total Revenue vs actual Cash-in-Hand.',
     desc: 'Toggle between Total billed sales and real Cash-in-Hand across Staff History, Counter Analytics, and Admin Dashboards without changing filters.',
-    metric: '24',
-    metricLabel: 'Operational screens & routes',
+    metric: 'Total / cash',
+    metricLabel: 'Revenue views',
   },
 ]
 
@@ -85,12 +86,9 @@ const FAQS = [
 
 export default function FlickPosLanding() {
   const rootRef = useRef<HTMLDivElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const heroStageRef = useRef<HTMLElement>(null)
-  const pointerRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 })
-  const scrollBoostRef = useRef(0)
 
   const [isDark, setIsDark] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<PreviewTab>('checkout')
   const [cart, setCart] = useState<CartItem[]>(INITIAL_CART)
   const [skuIndex, setSkuIndex] = useState(0)
@@ -98,7 +96,7 @@ export default function FlickPosLanding() {
   const [partialUdhaar, setPartialUdhaar] = useState(true)
   const [cashOnly, setCashOnly] = useState(false)
   const [activeStep, setActiveStep] = useState(0)
-  const [quarterly, setQuarterly] = useState(true)
+  const previousActiveStepRef = useRef(activeStep)
   const [openFaq, setOpenFaq] = useState<number | null>(0)
 
   const billTotal = cart.reduce((sum, item) => sum + item.qty * item.price, 0)
@@ -117,195 +115,9 @@ export default function FlickPosLanding() {
     setSkuIndex((i) => i + 1)
   }
 
-  // 3D Depth Particles + Mouse Parallax Canvas Overlay
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-
-    let rafId = 0
-    let width = (canvas.width = window.innerWidth)
-    let height = (canvas.height = window.innerHeight)
-
-    const handleResize = () => {
-      if (!canvas) return
-      width = canvas.width = window.innerWidth
-      height = canvas.height = window.innerHeight
-    }
-    window.addEventListener('resize', handleResize)
-
-    const handlePointerMove = (e: PointerEvent) => {
-      pointerRef.current.targetX = (e.clientX / width - 0.5) * 2
-      pointerRef.current.targetY = (e.clientY / height - 0.5) * 2
-    }
-    window.addEventListener('pointermove', handlePointerMove, { passive: true })
-
-    const particles = Array.from({ length: 72 }, (_, i) => {
-      const depth = i % 3 === 0 ? 1.8 : i % 3 === 1 ? 1.0 : 0.45
-      return {
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: (Math.random() * 2.2 + 0.8) * depth,
-        vx: (Math.random() * 0.4 + 0.15) * depth,
-        vy: -(Math.random() * 0.35 + 0.08) * depth,
-        alpha: Math.random() * 0.65 + 0.25,
-        depth,
-      }
-    })
-
-    const render = () => {
-      pointerRef.current.x += (pointerRef.current.targetX - pointerRef.current.x) * 0.06
-      pointerRef.current.y += (pointerRef.current.targetY - pointerRef.current.y) * 0.06
-      scrollBoostRef.current *= 0.9
-
-      ctx.clearRect(0, 0, width, height)
-
-      for (const p of particles) {
-        p.x += p.vx + scrollBoostRef.current * 0.35 * p.depth
-        p.y += p.vy - scrollBoostRef.current * 1.4 * p.depth
-
-        if (p.x > width + 20) p.x = -20
-        if (p.x < -20) p.x = width + 20
-        if (p.y < -20) p.y = height + 20
-        if (p.y > height + 20) p.y = -20
-
-        const px = p.x - pointerRef.current.x * 26 * p.depth
-        const py = p.y - pointerRef.current.y * 18 * p.depth
-
-        const grad = ctx.createRadialGradient(px, py, 0, px, py, p.r * 3.2)
-        grad.addColorStop(0, `rgba(224, 247, 255, ${p.alpha})`)
-        grad.addColorStop(0.4, `rgba(56, 189, 248, ${p.alpha * 0.65})`)
-        grad.addColorStop(1, 'rgba(56, 189, 248, 0)')
-
-        ctx.fillStyle = grad
-        ctx.beginPath()
-        ctx.arc(px, py, p.r * 3.2, 0, Math.PI * 2)
-        ctx.fill()
-      }
-
-      rafId = requestAnimationFrame(render)
-    }
-
-    rafId = requestAnimationFrame(render)
-    return () => {
-      cancelAnimationFrame(rafId)
-      window.removeEventListener('resize', handleResize)
-      window.removeEventListener('pointermove', handlePointerMove)
-    }
-  }, [])
-
-  // GSAP 3D Scroll Choreography
   useLayoutEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const ctx = gsap.context(() => {
-      gsap.to('.scroll-progress-bar', {
-        scaleX: 1,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: rootRef.current,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 0.2,
-        },
-      })
-
-      gsap.from('.hero-anim', {
-        y: 30,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.1,
-        ease: 'power3.out',
-        clearProps: 'transform',
-      })
-
-      gsap.fromTo(
-        '.hero-bg-layer',
-        { scale: 1.04, yPercent: 0, rotateX: 0 },
-        {
-          scale: 1.28,
-          yPercent: -6,
-          rotateX: 4,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.hero-sticky-stage',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.7,
-            onUpdate: (self) => {
-              scrollBoostRef.current = Math.min(8, Math.abs(self.getVelocity()) / 250)
-            },
-          },
-        }
-      )
-
-      gsap.to('.hero-copy-layer', {
-        y: -90,
-        scale: 0.95,
-        opacity: 0.1,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.hero-sticky-stage',
-          start: '20% top',
-          end: '85% top',
-          scrub: 0.6,
-        },
-      })
-
-      gsap.fromTo(
-        '.hero-mist-layer',
-        { opacity: 0.35, scale: 0.95 },
-        {
-          opacity: 0.85,
-          scale: 1.2,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.hero-sticky-stage',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.8,
-          },
-        }
-      )
-
-      gsap.fromTo(
-        '.hero-device-frame',
-        { rotateX: 16, scale: 0.9, y: 40 },
-        {
-          rotateX: 0,
-          scale: 1,
-          y: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.hero-device-wrap',
-            start: 'top 92%',
-            end: 'top 25%',
-            scrub: 0.8,
-          },
-        }
-      )
-
-      gsap.utils.toArray<HTMLElement>('.stat-counter').forEach((el) => {
-        const target = parseFloat(el.dataset.target || '0')
-        const decimals = parseInt(el.dataset.decimals || '0', 10)
-        const prefix = el.dataset.prefix || ''
-        const suffix = el.dataset.suffix || ''
-        const obj = { val: 0 }
-
-        gsap.to(obj, {
-          val: target,
-          duration: 1.4,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 90%',
-            once: true,
-          },
-          onUpdate: () => {
-            el.textContent = `${prefix}${obj.val.toFixed(decimals)}${suffix}`
-          },
-        })
-      })
-
       gsap.utils.toArray<HTMLElement>('.workflow-step-card').forEach((card, idx) => {
         ScrollTrigger.create({
           trigger: card,
@@ -316,35 +128,204 @@ export default function FlickPosLanding() {
         })
       })
 
-      gsap.from('.bento-card', {
-        y: 36,
-        rotateX: 8,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.08,
-        ease: 'power3.out',
-        clearProps: 'all',
-        scrollTrigger: {
-          trigger: '.bento-grid',
-          start: 'top 95%',
-          once: true,
-        },
-      })
+      if (!prefersReducedMotion) {
+        gsap.to('.scroll-progress-bar', {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: rootRef.current,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 0.2,
+          },
+        })
 
-      gsap.from('.pricing-card', {
-        y: 30,
-        rotateX: 6,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.1,
-        ease: 'power3.out',
-        clearProps: 'all',
-        scrollTrigger: {
-          trigger: '.pricing-grid',
-          start: 'top 95%',
-          once: true,
-        },
-      })
+        gsap.from('.hero-anim', {
+          y: 24,
+          opacity: 0,
+          duration: 0.8,
+          stagger: 0.1,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        })
+
+        gsap.to('.hero-copy-layer', {
+          y: -48,
+          opacity: 0.18,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.hero-sticky-stage',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.8,
+          },
+        })
+
+        gsap.fromTo(
+          '.hero-image-frame',
+          { rotateY: -16, rotateX: 9, scale: 0.9, y: 32 },
+          {
+            rotateY: 0,
+            rotateX: 0,
+            scale: 1,
+            y: -8,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.hero-sticky-stage',
+              start: 'top 75%',
+              end: 'bottom 30%',
+              scrub: 1,
+            },
+          }
+        )
+
+        gsap.to('.hero-bg-layer', {
+          yPercent: 7,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.hero-sticky-stage',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 1,
+          },
+        })
+
+        gsap.fromTo(
+          '.hero-summary-card',
+          { y: 48, opacity: 0, rotate: -4 },
+          {
+            y: 0,
+            opacity: 1,
+            rotate: 0,
+            duration: 0.8,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: '.hero-sticky-stage',
+              start: 'top 75%',
+              once: true,
+            },
+          }
+        )
+
+        gsap.fromTo(
+          '.hero-device-frame',
+          { rotateX: 18, scale: 0.9, y: 64 },
+          {
+            rotateX: 0,
+            scale: 1,
+            y: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.hero-device-wrap',
+              start: 'top 95%',
+              end: 'top 24%',
+              scrub: 1,
+            },
+          }
+        )
+
+        gsap.fromTo(
+          '.workflow-module-panel',
+          { y: 72, rotateY: -12, rotateX: 5, scale: 0.93, opacity: 0.45 },
+          {
+            y: 0,
+            rotateY: 0,
+            rotateX: 0,
+            scale: 1,
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '#workflow',
+              start: 'top 88%',
+              end: 'top 25%',
+              scrub: 0.9,
+            },
+          }
+        )
+
+        gsap.utils.toArray<HTMLElement>('.flick-site section h2').forEach((heading) => {
+          gsap.fromTo(
+            heading,
+            { y: 42, opacity: 0, filter: 'blur(7px)' },
+            {
+              y: 0,
+              opacity: 1,
+              filter: 'blur(0px)',
+              duration: 0.8,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity,filter',
+              scrollTrigger: {
+                trigger: heading,
+                start: 'top 86%',
+                once: true,
+              },
+            }
+          )
+        })
+
+        gsap.utils
+          .toArray<HTMLElement>(
+            '.principle-card, .workflow-step-card, .bento-card, .retail-card, .pricing-card'
+          )
+          .forEach((card, idx) => {
+            gsap.fromTo(
+              card,
+              { y: 58, rotateX: 10, scale: 0.94, opacity: 0, filter: 'blur(6px)' },
+              {
+                y: 0,
+                rotateX: 0,
+                scale: 1,
+                opacity: 1,
+                filter: 'blur(0px)',
+                duration: 0.85,
+                delay: (idx % 4) * 0.06,
+                ease: 'power3.out',
+                clearProps: 'transform,opacity,filter',
+                scrollTrigger: {
+                  trigger: card,
+                  start: 'top 88%',
+                  once: true,
+                },
+              }
+            )
+          })
+
+        gsap.fromTo(
+          '.site-cta-surface',
+          { y: 56, scale: 0.94, opacity: 0 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.85,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '#cta',
+              start: 'top 84%',
+              once: true,
+            },
+          }
+        )
+
+        gsap.fromTo(
+          '.architecture-band .architecture-item',
+          { y: 20, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.5,
+            stagger: 0.06,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '.architecture-band',
+              start: 'top 90%',
+              once: true,
+            },
+          }
+        )
+      }
 
       if (typeof document !== 'undefined' && 'fonts' in document) {
         document.fonts.ready.then(() => ScrollTrigger.refresh())
@@ -355,191 +336,205 @@ export default function FlickPosLanding() {
     return () => ctx.revert()
   }, [])
 
-  const handleHeroMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (!heroStageRef.current) return
-    const rect = heroStageRef.current.getBoundingClientRect()
-    const nx = (e.clientX - rect.left) / rect.width - 0.5
-    const ny = (e.clientY - rect.top) / rect.height - 0.5
-    gsap.to('.hero-bg-tilt', {
-      rotateY: nx * 5,
-      rotateX: -ny * 4,
-      x: -nx * 18,
-      y: -ny * 12,
-      duration: 0.6,
-      ease: 'power2.out',
-    })
-  }
+  useLayoutEffect(() => {
+    if (previousActiveStepRef.current === activeStep) {
+      return
+    }
 
-  // Theme tokens for seamless Light (White) & Dark (Midnight Cyan) mode
-  const pageBg = isDark ? 'bg-[#050B16] text-slate-100' : 'bg-[#F8FAFC] text-slate-900'
+    previousActiveStepRef.current = activeStep
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return
+    }
+
+    const stateContent = rootRef.current?.querySelector<HTMLElement>('.workflow-state-content')
+    if (!stateContent) {
+      return
+    }
+
+    const transition = gsap.fromTo(
+      stateContent,
+      { y: 22, rotateX: 5, opacity: 0.45, filter: 'blur(5px)' },
+      {
+        y: 0,
+        rotateX: 0,
+        opacity: 1,
+        filter: 'blur(0px)',
+        duration: 0.65,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity,filter',
+      }
+    )
+
+    return () => {
+      transition.kill()
+    }
+  }, [activeStep])
+
+  const pageBg = isDark ? 'bg-[#0B0D14] text-slate-100' : 'bg-[#F5F7FA] text-slate-900'
   const cardBg = isDark
-    ? 'border-cyan-300/15 bg-[#0A1426]/90 text-slate-100'
-    : 'border-slate-200 bg-white text-slate-900 shadow-xs'
+    ? 'border-white/10 bg-[#11141C] text-slate-100'
+    : 'border-slate-200 bg-white text-slate-900'
   const innerBg = isDark
-    ? 'border-cyan-300/15 bg-[#060E1C]'
-    : 'border-slate-200/80 bg-slate-50'
+    ? 'border-white/10 bg-[#151922]'
+    : 'border-slate-200 bg-slate-50'
   const innerTileBg = isDark
-    ? 'border-cyan-300/15 bg-[#091528]'
+    ? 'border-white/10 bg-[#1A1E28]'
     : 'border-slate-200 bg-white'
   const headingCls = isDark ? 'text-white' : 'text-slate-950'
   const subTextCls = isDark ? 'text-slate-400' : 'text-slate-600'
-  const kickerCls = isDark ? 'text-cyan-400' : 'text-sky-600'
+  const kickerCls = isDark ? 'text-sky-200' : 'text-sky-800'
 
   return (
-    <div ref={rootRef} className={`relative min-h-screen overflow-x-clip transition-colors duration-300 ${pageBg}`}>
+    <div
+      ref={rootRef}
+      data-theme={isDark ? 'dark' : 'light'}
+      className={`flick-site relative min-h-screen overflow-x-clip transition-colors duration-300 ${pageBg}`}
+    >
       {/* Top Scroll Progress Bar */}
-      <div className={`fixed inset-x-0 top-0 z-[60] h-[3px] ${isDark ? 'bg-slate-900/80' : 'bg-slate-200/70'}`}>
-        <div
-          className={`scroll-progress-bar h-full origin-left scale-x-0 ${
-            isDark
-              ? 'bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-400'
-              : 'bg-gradient-to-r from-sky-600 via-cyan-500 to-indigo-600'
-          }`}
-        />
+      <div className="site-progress-track fixed inset-x-0 top-0 z-[60] h-[2px]">
+        <div className="scroll-progress-bar h-full origin-left scale-x-0" />
       </div>
 
       {/* Navbar */}
       <header
-        className={`sticky top-0 z-50 border-b backdrop-blur-xl transition-colors duration-300 ${
-          isDark ? 'border-cyan-400/15 bg-[#050B16]/80' : 'border-slate-200/90 bg-white/85'
-        }`}
+        className="site-header sticky top-0 z-50 border-b backdrop-blur-md transition-colors duration-300"
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 sm:py-3.5">
+        <div className="site-header-inner relative mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6">
           <a
             href="#"
-            className={`flex shrink-0 items-center gap-2 whitespace-nowrap text-base font-bold tracking-tight sm:gap-2.5 sm:text-lg ${headingCls}`}
+            className={`site-brand flex shrink-0 items-center gap-2 whitespace-nowrap text-base font-semibold sm:gap-2.5 sm:text-lg ${headingCls}`}
           >
             <img
               src={flickLogo}
-              alt="Flick POS"
-              className={`h-8 w-8 shrink-0 rounded-lg border object-cover shadow-md ${
-                isDark
-                  ? 'border-cyan-400/40 shadow-cyan-500/25'
-                  : 'border-sky-200 shadow-sky-600/15'
-              }`}
+              alt=""
+              className="site-logo h-8 w-8 shrink-0 rounded-md object-cover"
             />
             <span>Flick POS</span>
           </a>
 
           <nav
-            className={`hidden items-center gap-7 whitespace-nowrap text-sm font-medium lg:flex ${
-              isDark ? 'text-slate-300' : 'text-slate-600'
-            }`}
+            id="primary-navigation"
+            aria-label="Main navigation"
+            className={`site-nav ${mobileMenuOpen ? 'is-open' : ''}`}
           >
-            <a href="#preview" className={`transition ${isDark ? 'hover:text-cyan-300' : 'hover:text-slate-950'}`}>
+            <a href="#preview" onClick={() => setMobileMenuOpen(false)}>
               Interactive UI
             </a>
-            <a href="#workflow" className={`transition ${isDark ? 'hover:text-cyan-300' : 'hover:text-slate-950'}`}>
+            <a href="#workflow" onClick={() => setMobileMenuOpen(false)}>
               How It Works
             </a>
-            <a href="#capabilities" className={`transition ${isDark ? 'hover:text-cyan-300' : 'hover:text-slate-950'}`}>
+            <a href="#capabilities" onClick={() => setMobileMenuOpen(false)}>
               Capabilities
             </a>
-            <a href="#pricing" className={`transition ${isDark ? 'hover:text-cyan-300' : 'hover:text-slate-950'}`}>
+            <a href="#pricing" onClick={() => setMobileMenuOpen(false)}>
               Pricing
             </a>
-            <a href="#faq" className={`transition ${isDark ? 'hover:text-cyan-300' : 'hover:text-slate-950'}`}>
+            <a href="#faq" onClick={() => setMobileMenuOpen(false)}>
               FAQ
+            </a>
+            <a
+              href="#cta"
+              className="mobile-demo-link"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Book a demo
             </a>
           </nav>
 
           <div className="flex shrink-0 items-center gap-2 whitespace-nowrap sm:gap-2.5">
-            {/* White / Dark Mode Toggle */}
             <button
               type="button"
-              onClick={() => setIsDark(!isDark)}
-              aria-label="Toggle color mode"
-              className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition sm:px-3 ${
-                isDark
-                  ? 'border-cyan-400/30 bg-[#0A162B] text-cyan-200 hover:border-cyan-300/60'
-                  : 'border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200'
-              }`}
+              onClick={() => setIsDark((current) => !current)}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-pressed={isDark}
+              className="site-theme-toggle"
             >
-              <span>{isDark ? '☀' : '☾'}</span>
-              <span className="hidden sm:inline">{isDark ? 'Light Mode' : 'Dark Mode'}</span>
+              {isDark ? 'Dark mode' : 'Light mode'}
             </button>
 
             <a
               href="#cta"
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold shadow-sm transition sm:px-4 sm:py-2 sm:text-sm ${
-                isDark
-                  ? 'bg-cyan-400 text-slate-950 hover:bg-cyan-300'
-                  : 'bg-slate-950 text-white hover:bg-sky-600'
-              }`}
+              className="site-demo-link"
             >
-              <span className="hidden sm:inline">Book Live </span>Demo
+              Book a demo
             </a>
+
+            <button
+              type="button"
+              className="site-menu-toggle"
+              aria-controls="primary-navigation"
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              onClick={() => setMobileMenuOpen((open) => !open)}
+            >
+              <span />
+              <span />
+            </button>
           </div>
         </div>
       </header>
 
-      {/* 3D Scroll-Driven Moonlit Hero Stage */}
-      <section
-        ref={heroStageRef}
-        onMouseMove={handleHeroMouseMove}
-        className="hero-sticky-stage relative h-[185vh]"
-      >
-        <div className="sticky top-0 flex h-svh w-full items-center justify-center overflow-hidden [perspective:1400px]">
-          {/* Layer 1: POS Wallpaper with 3D Scroll Zoom + Mouse Tilt */}
-          <div className="hero-bg-tilt pointer-events-none absolute inset-0 sm:inset-[-4%] [transform-style:preserve-3d]">
-            <img
-              src={heroBg}
-              alt="Flick POS dark tech backdrop"
-              className="hero-bg-layer h-full w-full object-cover object-center will-change-transform"
-            />
+      <section className="hero-sticky-stage hero-section relative">
+        <div className="hero-sticky-content hero-layout mx-auto grid w-full max-w-6xl items-center">
+          <div className="hero-copy-layer">
+            <div className="hero-copy">
+              <p className="hero-kicker hero-anim">Made for the rhythm of Indian retail</p>
+              <h1 className="hero-title hero-anim">
+                A smoother day. <span>At the counter.</span>
+              </h1>
+              <p className="hero-description hero-anim">
+                Billing, stock and digital Khata in one simple place. Keep serving customers—even
+                when the internet steps away.
+              </p>
+
+              <div className="hero-actions hero-anim">
+                <a href="#preview" className="hero-primary-action">
+                  Explore the POS <span aria-hidden="true">↗</span>
+                </a>
+                <a href="#pricing" className="hero-secondary-action">
+                  See pricing
+                </a>
+              </div>
+
+              <div className="hero-proof-row hero-anim" aria-label="Flick POS features">
+                <span>Offline-ready</span>
+                <span>Inventory</span>
+                <span>Digital Khata</span>
+              </div>
+            </div>
           </div>
 
-          {/* Layer 2: Atmospheric Depth & Mode-Aware Horizon Transition */}
-          <div
-            className={`pointer-events-none absolute inset-0 transition-colors duration-300 ${
-              isDark
-                ? 'bg-gradient-to-b from-[#040914]/65 via-[#050C1B]/40 to-[#050B16]'
-                : 'bg-gradient-to-b from-[#040914]/55 via-[#061830]/35 to-[#F8FAFC]'
-            }`}
-          />
-          <div className="hero-mist-layer pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-[radial-gradient(ellipse_70%_60%_at_50%_100%,rgba(56,189,248,0.28),transparent)]" />
-
-          {/* Layer 3: Foreground 3D Luminous Particles Canvas */}
-          <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full" />
-
-          {/* Layer 4: Floating Hero Copy */}
-          <div className="hero-copy-layer relative z-10 mx-auto max-w-4xl px-6 text-center">
-            <div className="hero-anim mb-6 inline-flex items-center gap-2 rounded-md border border-cyan-300/35 bg-[#071426]/80 px-3.5 py-1.5 text-xs font-semibold text-cyan-200 backdrop-blur-md">
-              <span className="h-2 w-2 rounded-sm bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />
-              Flick POS • Offline-First Multi-Tenant Retail OS
+          <div className="hero-visual hero-anim">
+            <div className="hero-image-frame">
+              <img
+                src={posDashboardBg}
+                alt="Flick POS dashboard showing a modern retail checkout"
+                width="1365"
+                height="768"
+                fetchPriority="high"
+                className="hero-bg-layer"
+              />
             </div>
 
-            <h1 className="hero-anim text-4xl font-extrabold tracking-tight text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.65)] sm:text-6xl sm:leading-[1.06]">
-              Bill every counter at{' '}
-              <span className="bg-gradient-to-r from-cyan-300 via-sky-200 to-teal-300 bg-clip-text text-transparent">
-                zero-latency speed.
-              </span>
-            </h1>
-
-            <p className="hero-anim mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-100/95 drop-shadow sm:text-lg">
-              The modern Point-of-Sale, inventory, and digital Khata platform engineered for Indian
-              retail and franchises. Runs offline on Room SQLite and syncs in real time with Cloud
-              Firestore.
-            </p>
-
-            <div className="hero-anim mt-8 flex flex-wrap items-center justify-center gap-3.5">
-              <a
-                href="#pricing"
-                className="rounded-lg bg-cyan-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-xl shadow-cyan-500/25 transition hover:-translate-y-0.5 hover:bg-cyan-300"
-              >
-                Start 14-Day Free Trial
-              </a>
-              <a
-                href="#preview"
-                className="rounded-lg border border-cyan-200/40 bg-[#071426]/80 px-6 py-3 text-sm font-semibold text-cyan-100 backdrop-blur-md transition hover:border-cyan-300/75 hover:bg-[#0B1E38]/90"
-              >
-                Explore 3D Interactive UI ↓
-              </a>
+            <div className="hero-summary-card">
+              <div className="hero-summary-top">
+                <span className="hero-summary-dot" />
+                <span>Counter preview</span>
+                <span className="hero-summary-demo">DEMO</span>
+              </div>
+              <div className="hero-summary-main">
+                <div>
+                  <p>Current bill</p>
+                  <strong>₹{billTotal.toLocaleString('en-IN')}</strong>
+                </div>
+                <span className="hero-summary-arrow" aria-hidden="true">↗</span>
+              </div>
+              <p className="hero-summary-foot">{cart.length} products · ready to checkout</p>
             </div>
 
-            <p className="hero-anim mt-10 font-mono-num text-[11px] uppercase tracking-[0.25em] text-cyan-100/80 drop-shadow">
-              Scroll to dive through the horizon
-            </p>
+            <div className="hero-orbit-label" aria-hidden="true">
+              <span>01</span> / RETAIL, SIMPLIFIED
+            </div>
           </div>
         </div>
       </section>
@@ -548,7 +543,7 @@ export default function FlickPosLanding() {
       <section id="preview" className="relative z-20 -mt-36 mx-auto max-w-6xl px-6 pb-20">
         <div className="hero-device-wrap [perspective:1400px]">
           <div
-            className={`hero-device-frame mx-auto max-w-5xl rounded-2xl border p-3 backdrop-blur-2xl sm:p-5 ${
+            className={`hero-device-frame mx-auto max-w-5xl rounded-2xl border p-3 sm:p-5 ${
               isDark
                 ? 'border-cyan-300/25 bg-[#091324]/90 shadow-[0_32px_90px_-15px_rgba(34,211,238,0.22)]'
                 : 'border-slate-200/90 bg-white/95 shadow-[0_30px_80px_-20px_rgba(15,23,42,0.18)]'
@@ -570,7 +565,9 @@ export default function FlickPosLanding() {
                   Counter #01 • {isOffline ? 'Offline Mode (Room SQLite)' : 'Cloud Synced (Firestore)'}
                 </span>
                 <button
-                  onClick={() => setIsOffline(!isOffline)}
+                  type="button"
+                  aria-pressed={isOffline}
+                  onClick={() => setIsOffline((offline) => !offline)}
                   className={`rounded-md border px-2.5 py-0.5 text-[11px] font-semibold transition ${
                     isOffline
                       ? isDark
@@ -581,12 +578,12 @@ export default function FlickPosLanding() {
                       : 'border-emerald-300 bg-emerald-50 text-emerald-800'
                   }`}
                 >
-                  {isOffline ? '● Offline Queue Active' : '● Online Sync Live'} (Toggle)
+                  {isOffline ? '● Offline queue active' : '● Online sync live'}
                 </button>
               </div>
 
               <div
-                className={`flex rounded-lg border p-1 text-xs ${
+                className={`simulator-tabs flex rounded-lg border p-1 text-xs ${
                   isDark ? 'border-cyan-300/20 bg-[#050B16]' : 'border-slate-200 bg-slate-100'
                 }`}
               >
@@ -594,7 +591,8 @@ export default function FlickPosLanding() {
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`rounded-md px-3.5 py-1.5 font-semibold transition ${
+                    aria-pressed={activeTab === tab}
+                    className={`simulator-tab rounded-md px-3.5 py-1.5 font-semibold transition ${
                       activeTab === tab
                         ? isDark
                           ? 'bg-cyan-400 text-slate-950 shadow'
@@ -623,17 +621,17 @@ export default function FlickPosLanding() {
                   <div className={`rounded-xl border p-4 md:col-span-2 ${innerBg}`}>
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                       <span className={`text-xs font-bold uppercase tracking-wider ${kickerCls}`}>
-                        Active Bill • CameraX ML Kit Ready
+                        Active bill · CameraX + ML Kit
                       </span>
                       <button
                         onClick={handleSimulateScan}
-                        className={`rounded-md px-3 py-1 text-xs font-bold transition ${
+                        className={`simulator-action rounded-md px-3 py-1 text-xs font-semibold transition ${
                           isDark
                             ? 'bg-cyan-400 text-slate-950 hover:bg-cyan-300'
                             : 'bg-slate-950 text-white hover:bg-sky-600'
                         }`}
                       >
-                        + Simulate Barcode Scan
+                        Add scanned item
                       </button>
                     </div>
 
@@ -674,7 +672,7 @@ export default function FlickPosLanding() {
                           Split Payment
                         </span>
                         <button
-                          onClick={() => setPartialUdhaar(!partialUdhaar)}
+                          onClick={() => setPartialUdhaar((partial) => !partial)}
                           className={`rounded-md border px-2.5 py-0.5 text-[11px] font-semibold transition ${
                             partialUdhaar
                               ? isDark
@@ -713,7 +711,7 @@ export default function FlickPosLanding() {
 
                     <div className="mt-6">
                       <div
-                        className={`rounded-lg py-2.5 text-center text-xs font-bold shadow-md ${
+                        className={`simulator-complete rounded-lg py-2.5 text-center text-xs font-bold shadow-md ${
                           isDark
                             ? 'bg-cyan-400 text-slate-950 shadow-cyan-500/20'
                             : 'bg-sky-600 text-white shadow-sky-600/20'
@@ -852,8 +850,10 @@ export default function FlickPosLanding() {
                       </p>
                     </div>
                     <div className={`rounded-xl border p-4 ${innerTileBg}`}>
-                      <p className={`text-xs font-medium ${subTextCls}`}>Firestore Sync Health</p>
-                      <p className={`font-mono-num mt-1 text-3xl font-bold ${kickerCls}`}>100%</p>
+                      <p className={`text-xs font-medium ${subTextCls}`}>Firestore Sync Status</p>
+                      <p className={`font-mono-num mt-1 text-3xl font-bold ${kickerCls}`}>
+                        {isOffline ? 'Queued' : 'Ready'}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -863,17 +863,13 @@ export default function FlickPosLanding() {
         </div>
       </section>
 
-      {/* Architecture Stack Marquee */}
+      {/* Platform architecture */}
       <div
-        className={`overflow-hidden border-y py-5 ${
+        className={`architecture-band border-y py-5 ${
           isDark ? 'border-cyan-300/15 bg-[#081121]' : 'border-slate-200 bg-white'
         }`}
       >
-        <div
-          className={`animate-marquee items-center gap-12 text-xs font-bold uppercase tracking-[0.2em] ${
-            isDark ? 'text-cyan-200/60' : 'text-slate-400'
-          }`}
-        >
+        <div className="architecture-list mx-auto max-w-6xl px-6">
           {[
             'Room SQLite v7',
             'Cloud Firestore Multi-Tenant',
@@ -883,43 +879,25 @@ export default function FlickPosLanding() {
             'Total vs Cash-in-Hand',
             'Biometric Admin Lock',
             'Jetpack Compose Haze UI',
-            'Room SQLite v7',
-            'Cloud Firestore Multi-Tenant',
-            'Google ML Kit Barcode',
-            'CameraX Vision',
-            'Partial Udhaar Ledger',
-            'Total vs Cash-in-Hand',
-          ].map((tech, idx) => (
-            <span key={idx} className="flex items-center gap-12 whitespace-nowrap">
-              <span>{tech}</span>
-              <span className={`h-1.5 w-1.5 rounded-sm ${isDark ? 'bg-cyan-400' : 'bg-sky-500'}`} />
+          ].map((tech) => (
+            <span key={tech} className="architecture-item">
+              {tech}
             </span>
           ))}
         </div>
       </div>
 
-      {/* Animated Metrics Strip */}
       <section className="mx-auto max-w-6xl px-6 py-16">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { target: 0, suffix: 'ms', decimals: 0, label: 'Offline billing latency via Room SQLite' },
-            { target: 24, suffix: '', decimals: 0, label: 'Dedicated retail & admin routes' },
-            { target: 100, suffix: '%', decimals: 0, label: 'Automatic Cloud Firestore reconciliation' },
-            { target: 5.5, prefix: 'v', decimals: 1, label: 'Production-hardened enterprise release' },
-          ].map((stat) => (
-            <div key={stat.label} className={`rounded-2xl border p-6 backdrop-blur ${cardBg}`}>
-              <div
-                className={`stat-counter font-mono-num text-4xl font-extrabold tracking-tight ${
-                  isDark ? 'text-cyan-300' : 'text-slate-950'
-                }`}
-                data-target={stat.target}
-                data-decimals={stat.decimals}
-                data-prefix={stat.prefix || ''}
-                data-suffix={stat.suffix || ''}
-              >
-                {stat.prefix || ''}0{stat.suffix || ''}
-              </div>
-              <p className={`mt-2 text-sm ${subTextCls}`}>{stat.label}</p>
+            { value: 'Offline', label: 'Bills save on-device before syncing' },
+            { value: 'CameraX', label: 'Barcode scanning on Android' },
+            { value: 'Khata', label: 'Paid and due amounts stay separate' },
+            { value: 'Firestore', label: 'Cloud sync resumes when connected' },
+          ].map((item) => (
+            <div key={item.value} className={`principle-card rounded-2xl border p-6 ${cardBg}`}>
+              <p className={`font-mono-num text-xl font-semibold ${headingCls}`}>{item.value}</p>
+              <p className={`mt-2 text-sm ${subTextCls}`}>{item.label}</p>
             </div>
           ))}
         </div>
@@ -928,9 +906,9 @@ export default function FlickPosLanding() {
       {/* Sticky Scroll Storytelling Workflow */}
       <section id="workflow" className="mx-auto max-w-6xl px-6 py-20">
         <div className="mb-14 max-w-2xl">
-          <p className={`text-xs font-bold uppercase tracking-widest ${kickerCls}`}>Scroll Workflow</p>
+          <p className={`text-xs font-semibold ${kickerCls}`}>How it works</p>
           <h2 className={`mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl ${headingCls}`}>
-            From barcode scan to synced ledger—animated by your store flow.
+            From barcode scan to synced ledger
           </h2>
         </div>
 
@@ -943,6 +921,8 @@ export default function FlickPosLanding() {
                   key={step.num}
                   type="button"
                   onClick={() => setActiveStep(idx)}
+                  aria-pressed={isActive}
+                  data-active={isActive}
                   className={`workflow-step-card block w-full rounded-2xl border p-6 text-left transition-all duration-300 ${
                     isActive
                       ? isDark
@@ -954,15 +934,15 @@ export default function FlickPosLanding() {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className={`font-mono-num text-xs font-bold ${kickerCls}`}>
-                      STEP {step.num} • {step.tag}
+                    <span className={`font-mono-num text-xs font-medium ${kickerCls}`}>
+                        Step {step.num} · {step.tag}
                     </span>
                     <span
-                      className={`h-2.5 w-2.5 rounded-sm transition ${
+                      className={`h-2.5 w-2.5 rounded-full transition-colors ${
                         isActive
                           ? isDark
-                            ? 'bg-cyan-400 shadow-[0_0_10px_#22d3ee]'
-                            : 'bg-sky-600 ring-4 ring-sky-100'
+                            ? 'bg-sky-200'
+                            : 'bg-sky-700'
                           : isDark
                           ? 'bg-slate-600'
                           : 'bg-slate-300'
@@ -978,7 +958,7 @@ export default function FlickPosLanding() {
 
           <div className="lg:sticky lg:top-28 lg:col-span-6">
             <div
-              className={`overflow-hidden rounded-2xl border p-6 ${
+              className={`workflow-module-panel overflow-hidden rounded-2xl border p-6 ${
                 isDark
                   ? 'border-cyan-300/25 bg-[#0A1528] shadow-2xl shadow-cyan-500/10'
                   : 'border-slate-200 bg-white shadow-2xl shadow-slate-900/10'
@@ -989,8 +969,8 @@ export default function FlickPosLanding() {
                   isDark ? 'border-cyan-300/15' : 'border-slate-100'
                 }`}
               >
-                <span className={`font-mono-num text-xs font-semibold ${subTextCls}`}>
-                  FLICK POS LIVE MODULE • {WORKFLOW_STEPS[activeStep].num}/04
+                <span className={`font-mono-num text-xs font-medium ${subTextCls}`}>
+                Flick POS · Module {WORKFLOW_STEPS[activeStep].num}/04
                 </span>
                 <span
                   className={`rounded-md border px-3 py-1 text-xs font-semibold ${
@@ -1003,7 +983,7 @@ export default function FlickPosLanding() {
                 </span>
               </div>
 
-              <div className={`mt-6 min-h-[260px] rounded-xl border p-6 ${innerBg}`}>
+              <div className={`workflow-state-content mt-6 min-h-[260px] rounded-xl border p-6 ${innerBg}`}>
                 {activeStep === 0 && (
                   <div className="space-y-4">
                     <div
@@ -1012,9 +992,7 @@ export default function FlickPosLanding() {
                       }`}
                     >
                       <div
-                        className={`animate-scan-beam absolute inset-x-4 top-0 h-0.5 bg-gradient-to-r from-transparent ${
-                          isDark ? 'via-cyan-400' : 'via-sky-600'
-                        } to-transparent`}
+                        className={`absolute inset-x-4 top-0 h-px ${isDark ? 'bg-sky-200' : 'bg-sky-700'}`}
                       />
                       <div className="flex gap-1">
                         {[3, 1, 2, 4, 1, 3, 2, 1, 4, 2, 1, 3, 2].map((w, i) => (
@@ -1132,7 +1110,7 @@ export default function FlickPosLanding() {
       {/* Capabilities Bento Grid */}
       <section id="capabilities" className="mx-auto max-w-6xl px-6 py-20 [perspective:1200px]">
         <div className="mb-12 max-w-2xl">
-          <p className={`text-xs font-bold uppercase tracking-widest ${kickerCls}`}>Capabilities</p>
+          <p className={`text-xs font-semibold ${kickerCls}`}>Capabilities</p>
           <h2 className={`mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl ${headingCls}`}>
             Enterprise retail control, built into a crisp mobile POS.
           </h2>
@@ -1152,18 +1130,18 @@ export default function FlickPosLanding() {
               </span>
               <h3 className={`mt-4 text-xl font-bold ${headingCls}`}>Offline-First Architecture</h3>
               <p className={`mt-2 text-sm leading-relaxed ${subTextCls}`}>
-                Local database schema v7 ensures every transaction writes instantly on-device and
-                syncs seamlessly to your multi-tenant Firestore workspace.
+                Room SQLite stores transactions on-device and syncs them to your Firestore workspace
+                when the connection is available.
               </p>
             </div>
             <div className={`mt-5 space-y-2 rounded-xl border p-3.5 font-mono-num text-xs ${innerBg}`}>
               <div className="flex items-center justify-between">
                 <span className={subTextCls}>Room SQLite Write (Bill #1048)</span>
-                <span className={`font-semibold ${isDark ? 'text-emerald-300' : 'text-emerald-700'}`}>0.4 ms</span>
+                <span className={`font-semibold ${isDark ? 'text-emerald-300' : 'text-emerald-700'}`}>Local write</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className={subTextCls}>Cloud Firestore Reconcile</span>
-                <span className={`font-semibold ${kickerCls}`}>Auto-Synced</span>
+                <span className={`font-semibold ${kickerCls}`}>On reconnect</span>
               </div>
             </div>
           </div>
@@ -1224,7 +1202,7 @@ export default function FlickPosLanding() {
                 ))}
               </div>
               <span className={`font-mono-num text-[11px] font-semibold ${isDark ? 'text-emerald-300' : 'text-emerald-700'}`}>
-                120ms scan
+                ML Kit scan
               </span>
             </div>
           </div>
@@ -1268,9 +1246,9 @@ export default function FlickPosLanding() {
               >
                 Gestural UI
               </span>
-              <h3 className={`mt-4 text-lg font-bold ${headingCls}`}>24 Edge-to-Edge Screens</h3>
+              <h3 className={`mt-4 text-lg font-bold ${headingCls}`}>Edge-to-edge retail screens</h3>
               <p className={`mt-2 text-sm ${subTextCls}`}>
-                Built with Jetpack Compose + Haze glassmorphism and GPU-accelerated navigation controls.
+                Built with Jetpack Compose, Haze surfaces and gesture-based navigation.
               </p>
             </div>
             <div className="mt-5 grid grid-cols-3 gap-1.5 font-mono-num text-[10px] font-semibold">
@@ -1284,52 +1262,49 @@ export default function FlickPosLanding() {
         </div>
       </section>
 
-      {/* Store Formats & Social Proof */}
+      {/* Store formats */}
       <section
-        className={`border-y py-20 ${
+        className={`retail-band border-y py-20 ${
           isDark ? 'border-cyan-300/15 bg-[#071122]' : 'border-slate-200 bg-white'
         }`}
       >
         <div className="mx-auto max-w-6xl px-6">
           <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <p className={`text-xs font-bold uppercase tracking-widest ${kickerCls}`}>
-                Built For Indian Retail
+              <p className={`text-xs font-semibold ${kickerCls}`}>
+                Store formats
               </p>
               <h2 className={`mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl ${headingCls}`}>
-                Trusted across supermarkets, pharmacies &amp; multi-store franchises.
+                Billing and stock tools for the way local retail works.
               </h2>
             </div>
-            <p className={`font-mono-num text-xs font-semibold ${subTextCls}`}>
-              1,200+ COUNTERS POWERED BY FLICK POS ARCHITECTURE
-            </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="retail-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               {
                 title: 'Kirana & Supermarkets',
                 desc: 'Fast rush-hour scanning, loose-item billing, and neighborhood monthly Khata settlements.',
-                stat: '3.2x faster checkout',
+                stat: 'Daily billing',
               },
               {
                 title: 'Pharmacies & Wellness',
                 desc: 'Batch-level SKU lookup, low-stock alerts, and instant customer credit history.',
-                stat: '0 missed refills',
+                stat: 'Stock control',
               },
               {
                 title: 'Hardware & Electronics',
                 desc: 'High-ticket Partial Udhaar tracking with paid vs due breakdown on every invoice.',
-                stat: '100% ledger clarity',
+                stat: 'Customer credit',
               },
               {
                 title: 'Multi-Outlet Franchises',
                 desc: 'Centralized Admin Analytics with Staff Sales History and multi-tenant Firestore sync.',
-                stat: '24 synced routes',
+                stat: 'Multiple outlets',
               },
             ].map((ind) => (
-              <div key={ind.title} className={`rounded-2xl border p-6 ${innerBg}`}>
-                <p className={`font-mono-num text-xs font-bold ${kickerCls}`}>{ind.stat}</p>
+              <div key={ind.title} className={`retail-card rounded-2xl border p-6 ${innerBg}`}>
+                <p className={`text-xs font-medium ${kickerCls}`}>{ind.stat}</p>
                 <h3 className={`mt-2.5 text-base font-bold ${headingCls}`}>{ind.title}</h3>
                 <p className={`mt-2 text-sm leading-relaxed ${subTextCls}`}>{ind.desc}</p>
               </div>
@@ -1339,32 +1314,15 @@ export default function FlickPosLanding() {
         </div>
       </section>
 
-      {/* SaaS Pricing */}
+      {/* SaaS pricing */}
       <section id="pricing" className="mx-auto max-w-6xl px-6 py-20 [perspective:1200px]">
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className={`text-xs font-bold uppercase tracking-widest ${kickerCls}`}>SaaS Pricing</p>
+            <p className={`text-xs font-semibold ${kickerCls}`}>Pricing</p>
             <h2 className={`mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl ${headingCls}`}>
               Predictable pricing per store counter.
             </h2>
           </div>
-          <button
-            onClick={() => setQuarterly(!quarterly)}
-            className={`flex items-center gap-2.5 rounded-lg border px-4 py-2 text-xs font-semibold transition ${
-              isDark
-                ? 'border-cyan-300/25 bg-[#0A1528] text-slate-200 hover:border-cyan-400/50'
-                : 'border-slate-200 bg-white text-slate-700 shadow-xs hover:border-slate-300'
-            }`}
-          >
-            <span>{quarterly ? 'Quarterly Billing (Save 20%)' : 'Monthly Billing'}</span>
-            <span
-              className={`rounded-md px-2.5 py-0.5 text-[10px] font-bold ${
-                isDark ? 'bg-cyan-400 text-slate-950' : 'bg-sky-600 text-white'
-              }`}
-            >
-              Switch
-            </span>
-          </button>
         </div>
 
         <div className="pricing-grid mt-10 grid gap-6 md:grid-cols-3">
@@ -1411,7 +1369,7 @@ export default function FlickPosLanding() {
           ].map((plan) => (
             <div
               key={plan.name}
-              className={`pricing-card flex flex-col justify-between rounded-2xl border p-8 transition ${
+              className={`pricing-card ${plan.featured ? 'plan-card-featured' : ''} flex flex-col justify-between rounded-2xl border p-8 transition ${
                 plan.featured
                   ? isDark
                     ? 'border-cyan-400 bg-gradient-to-b from-cyan-500/15 to-[#0A1528] shadow-2xl shadow-cyan-500/15 ring-1 ring-cyan-400/50'
@@ -1508,33 +1466,27 @@ export default function FlickPosLanding() {
         </div>
       </section>
 
-      {/* Final Moonlit CTA */}
+      {/* Contact */}
       <section id="cta" className="mx-auto max-w-6xl px-6 pb-20 pt-6">
-        <div className="relative overflow-hidden rounded-2xl border border-cyan-300/30 p-10 text-center text-white shadow-2xl shadow-cyan-500/15 md:p-16">
-          <img
-            src={heroBg}
-            alt=""
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
-          />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#061224]/90 via-[#081A33]/80 to-[#040B16]/95" />
+        <div className="site-cta-surface relative overflow-hidden rounded-2xl border p-10 text-center md:p-16">
           <div className="relative z-10">
             <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Upgrade your retail counter today.
+              See Flick POS at your counter.
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-sm text-cyan-100/85 sm:text-base">
+            <p className="mx-auto mt-4 max-w-xl text-sm sm:text-base">
               Experience offline-first billing, automated Khata tracking, and real-time multi-store
               Cloud Firestore sync with Flick POS.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
               <a
                 href="mailto:hello@flickpos.in"
-                className="rounded-lg bg-cyan-400 px-7 py-3 text-sm font-bold text-slate-950 shadow-lg transition hover:bg-cyan-300"
+                className="site-cta-primary rounded-lg px-7 py-3 text-sm font-semibold"
               >
                 Request Live Demo
               </a>
               <a
                 href="#preview"
-                className="rounded-lg border border-cyan-300/35 bg-[#071426]/80 px-7 py-3 text-sm font-semibold text-white backdrop-blur transition hover:border-cyan-300/70"
+                className="site-cta-secondary rounded-lg border px-7 py-3 text-sm font-medium"
               >
                 Back to Simulator
               </a>
@@ -1603,7 +1555,7 @@ export default function FlickPosLanding() {
           }`}
         >
           <p>© {new Date().getFullYear()} Flick Works. All rights reserved.</p>
-          <p className="font-mono-num">Production Release • Built for Retail</p>
+          <p className="font-mono-num">Billing · Inventory · Khata</p>
         </div>
       </footer>
     </div>
