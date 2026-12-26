@@ -1,1561 +1,1209 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import posDashboardBg from '../assets/pos-dashboard-background.png'
 import flickLogo from '../assets/flick-pos-logo.jpg'
-import '../flick-site.css'
+import heroStoreImg from '../assets/hero-store.jpg'
+import howScanImg from '../assets/how-scan.jpg'
 
 gsap.registerPlugin(ScrollTrigger)
-ScrollTrigger.config({ ignoreMobileResize: true })
 
-type PreviewTab = 'checkout' | 'khata' | 'inventory' | 'analytics'
+const HERO_IMG = heroStoreImg
+const HOW_IMG = howScanImg
+const FEATURES_IMG = howScanImg
+const RIBBON_IMG = heroStoreImg
+const CTA_IMG = heroStoreImg
 
-interface CartItem {
+type WorkspaceTab = 'billing' | 'khata' | 'stock' | 'cash' | 'staff'
+type SectionKey = 'how' | 'features' | 'pricing' | 'stories' | 'faq'
+
+interface BillItem {
   id: string
   name: string
-  sku: string
   qty: number
   price: number
 }
 
-const INITIAL_CART: CartItem[] = [
-  { id: '1', name: 'Tata Sampann Toor Dal (1kg)', sku: '89010588', qty: 2, price: 170 },
-  { id: '2', name: 'Fortune Sunlite Oil (1L)', sku: '89014911', qty: 1, price: 165 },
-  { id: '3', name: 'Amul Gold Milk (500ml)', sku: '89012620', qty: 3, price: 34 },
+const INITIAL_ITEMS: BillItem[] = [
+  { id: '1', name: 'Tata Sampann Toor Dal (1 kg)', qty: 2, price: 170 },
+  { id: '2', name: 'Fortune Sunlite Oil (1 L)', qty: 1, price: 165 },
+  { id: '3', name: 'Amul Gold Milk (500 ml)', qty: 3, price: 34 },
 ]
 
-const EXTRA_SKUS: CartItem[] = [
-  { id: '4', name: 'Aashirvaad Atta (5kg)', sku: '89017251', qty: 1, price: 245 },
-  { id: '5', name: 'Maggi Masala Pack (12x)', sku: '89010580', qty: 1, price: 168 },
-  { id: '6', name: 'Bru Instant Coffee (100g)', sku: '89010308', qty: 1, price: 210 },
+const MORE_ITEMS: BillItem[] = [
+  { id: '4', name: 'Aashirvaad Atta (5 kg)', qty: 1, price: 245 },
+  { id: '5', name: 'Maggi Family Pack', qty: 1, price: 168 },
+  { id: '6', name: 'Bru Instant Coffee (100 g)', qty: 1, price: 210 },
 ]
 
-const WORKFLOW_STEPS = [
+const SHOP_MARQUEE = [
+  'Kirana & Grocery',
+  'Supermarkets',
+  'Medical & Pharmacy',
+  'Hardware & Electrical',
+  'Bakeries & Cafes',
+  'Apparel & Footwear',
+  'Daily Fresh Marts',
+  'Multi-Branch Chains',
+]
+
+const HOW_STEPS = [
   {
     num: '01',
-    tag: 'CameraX + ML Kit',
-    title: 'Point, scan, and add an item to the bill.',
-    desc: 'CameraX and Google ML Kit turn an Android phone or tablet into a barcode scanner.',
-    metric: 'CameraX',
-    metricLabel: 'Barcode scanning on Android',
+    title: 'Scan & bill in seconds',
+    desc: 'Point your Android phone or tablet camera at any barcode to add items straight to the bill—no bulky scanner gun or computer needed.',
   },
   {
     num: '02',
-    tag: 'Offline-First Engine',
-    title: 'Billing continues when Wi-Fi drops.',
-    desc: 'Bills are stored on-device in Room SQLite and sync to Cloud Firestore when the connection returns.',
-    metric: 'Offline',
-    metricLabel: 'Local Room SQLite storage',
+    title: 'Keep billing without internet',
+    desc: 'Weak Wi-Fi during the 7 PM rush? Bills save safely on your phone first and back up automatically once your connection returns.',
   },
   {
     num: '03',
-    tag: 'Split Cash & Khata',
-    title: 'Split Cash, Online, and Partial Udhaar on one bill.',
-    desc: 'Record a partial payment at checkout and keep the remaining amount on the customer’s Khata ledger.',
-    metric: 'Paid + due',
-    metricLabel: 'Separate checkout amounts',
+    title: 'Split Cash & Khata in one tap',
+    desc: 'Customer paying half today and half next week? Enter what they paid today and save the remaining balance to their Khata automatically.',
   },
   {
     num: '04',
-    tag: 'Cash-in-Hand Clarity',
-    title: 'Know Total Revenue vs actual Cash-in-Hand.',
-    desc: 'Toggle between Total billed sales and real Cash-in-Hand across Staff History, Counter Analytics, and Admin Dashboards without changing filters.',
-    metric: 'Total / cash',
-    metricLabel: 'Revenue views',
+    title: 'Close your cash drawer in 1 minute',
+    desc: 'Switch between total billed sales and actual physical cash collected so your cash box matches down to the rupee every night.',
+  },
+]
+
+const TABS: { id: WorkspaceTab; label: string }[] = [
+  { id: 'billing', label: 'Billing' },
+  { id: 'khata', label: 'Khata Book' },
+  { id: 'stock', label: 'Shop Stock' },
+  { id: 'cash', label: "Today's Cash" },
+  { id: 'staff', label: 'Staff Access' },
+]
+
+const PLANS = [
+  {
+    id: 'free',
+    name: 'Free Forever',
+    blurb: 'Everything a single-counter shop needs to move off paper.',
+    monthly: 0,
+    unit: '1 Counter',
+    cta: 'Start free',
+    featured: false,
+    features: [
+      '1 billing counter',
+      'Unlimited bills & receipts',
+      'Works even without internet',
+      'Phone camera barcode scanner',
+      'Digital Khata & stock tracking',
+    ],
+  },
+  {
+    id: 'plus',
+    name: 'Shop Plus',
+    blurb: 'For busy shops with staff and extra counters.',
+    monthly: 199,
+    unit: '5 Counters',
+    cta: 'Get Shop Plus',
+    featured: true,
+    features: [
+      'Up to 5 billing counters',
+      'Automatic cloud backup',
+      'Separate staff access',
+      'Exact cash-in-drawer reports',
+      'Low-stock item alerts',
+      'Priority WhatsApp help',
+    ],
+  },
+  {
+    id: 'chain',
+    name: 'Multi-Store',
+    blurb: 'For owners managing multiple branches or franchises.',
+    monthly: 499,
+    unit: 'Unlimited',
+    cta: 'Talk to us',
+    featured: false,
+    features: [
+      'Unlimited branches & counters',
+      'All-store sales overview',
+      'Fingerprint lock for reports',
+      'Guided setup & team training',
+      'Dedicated support manager',
+    ],
+  },
+]
+
+const COMPARISON = [
+  { task: 'Internet stops mid-rush', old: 'Billing freezes and customers wait', now: 'Keep billing normally—backs up later' },
+  { task: 'Customer Udhaar / Khata', old: 'Written in notebooks, easy to miss', now: 'Saved automatically with every split bill' },
+  { task: 'Barcode scanning', old: 'Buy extra ₹2,500+ scanner guns', now: 'Built into your phone or tablet camera' },
+  { task: 'Nightly cash closing', old: 'Manual totalling with a calculator', now: 'Instant cash-in-drawer vs total sales view' },
+  { task: 'Running out of items', old: 'Find out after a customer asks', now: 'Clear low-stock warning before it finishes' },
+]
+
+const TESTIMONIALS = [
+  {
+    quote: 'When the internet drops during our 7 PM rush, earlier everything used to stop. Now we keep billing without a single customer leaving.',
+    name: 'Rajesh Agarwal',
+    role: 'Agarwal Supermart · Jaipur',
+    tag: 'Zero pauses',
+  },
+  {
+    quote: 'Split payments with Khata saved us from three different notebooks. At night, the cash in drawer matches down to the rupee.',
+    name: 'Priya Patel',
+    role: 'Patel Medical & General · Surat',
+    tag: '1-min closing',
+  },
+  {
+    quote: 'We didn’t have to buy any new barcode machine or computer. Just installed Flick POS on two Android tablets and started the same day.',
+    name: 'Sandeep Kulkarni',
+    role: 'Kulkarni Hardware · Pune',
+    tag: '₹0 hardware',
+  },
+  {
+    quote: 'Checking who owes money and sending polite reminders is finally effortless. Everything is in one calm, clean place.',
+    name: 'Meena Sharma',
+    role: 'Sharma General Store · Indore',
+    tag: 'Clear Khata',
   },
 ]
 
 const FAQS = [
   {
-    q: 'Does Flick POS work when the store has zero internet?',
-    a: 'Yes. Flick POS is engineered offline-first on local Room SQLite storage. Checkout, ML Kit barcode scanning, inventory updates, and Khata entries continue at full speed offline and reconcile automatically with Cloud Firestore once online.',
+    q: 'Is Flick POS really free to start?',
+    a: 'Yes. The Free Forever plan gives you unlimited billing, camera barcode scanning, stock tracking, and digital Khata for one counter at ₹0/month.',
   },
   {
-    q: 'How does Partial Udhaar work at checkout?',
-    a: 'During checkout, Flick POS stores paidAmount and dueAmount separately. Only the unpaid dueAmount is posted to the customer’s Khata ledger along with a bill note showing the total bill and paid portion.',
+    q: 'What happens if the internet goes off in my shop?',
+    a: 'Nothing stops. Every bill saves safely on your phone right away, and automatically backs up once your internet comes back.',
   },
   {
-    q: 'What is the Total vs Cash-in-Hand toggle?',
-    a: 'Staff Sales History, Counter Analytics, and Admin Analytics include an in-card Total / Cash toggle. It lets owners instantly verify physical cash collected in the drawer versus total billed revenue including Udhaar and online payments.',
+    q: 'Do I need to buy a barcode gun or computer?',
+    a: 'No. Flick POS runs on almost any Android phone or tablet and uses its camera to scan product barcodes directly into the bill.',
   },
   {
-    q: 'Do we need specialized POS hardware to get started?',
-    a: 'No. Flick POS runs on any Android 7.0+ phone or tablet and uses CameraX + Google ML Kit for barcode scanning, alongside biometric authentication for admin-level actions.',
+    q: 'How do split payments with Khata work?',
+    a: 'If a bill is ₹1,000 and the customer pays ₹600 today, enter ₹600 as paid. Flick POS automatically saves the remaining ₹400 to that customer’s Khata with a note of the full bill.',
+  },
+  {
+    q: 'Can my staff bill while keeping owner reports private?',
+    a: 'Yes. Staff can handle billing and scanning smoothly while owner-only reports, prices, and edits stay locked behind your fingerprint.',
   },
 ]
 
+function AnimatedRupee({ value }: { value: number }) {
+  const spanRef = useRef<HTMLSpanElement>(null)
+  const prevRef = useRef(value)
+
+  useEffect(() => {
+    const el = spanRef.current
+    if (!el) return
+    const obj = { val: prevRef.current }
+    prevRef.current = value
+    const tween = gsap.to(obj, {
+      val: value,
+      duration: 0.45,
+      ease: 'power2.out',
+      onUpdate: () => {
+        el.textContent = `₹${Math.round(obj.val).toLocaleString('en-IN')}`
+      },
+    })
+    return () => {
+      tween.kill()
+    }
+  }, [value])
+
+  return <span ref={spanRef}>₹{value.toLocaleString('en-IN')}</span>
+}
+
 export default function FlickPosLanding() {
   const rootRef = useRef<HTMLDivElement>(null)
+  const heroRef = useRef<HTMLElement>(null)
 
-  const [isDark, setIsDark] = useState(false)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState<PreviewTab>('checkout')
-  const [cart, setCart] = useState<CartItem[]>(INITIAL_CART)
-  const [skuIndex, setSkuIndex] = useState(0)
-  const [isOffline, setIsOffline] = useState(false)
-  const [partialUdhaar, setPartialUdhaar] = useState(true)
-  const [cashOnly, setCashOnly] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [activeNav, setActiveNav] = useState<SectionKey>('how')
   const [activeStep, setActiveStep] = useState(0)
-  const previousActiveStepRef = useRef(activeStep)
+  const [howHovered, setHowHovered] = useState(false)
+
+  // Live Flick POS data state
+  const [tab, setTab] = useState<WorkspaceTab>('billing')
+  const [items, setItems] = useState<BillItem[]>(INITIAL_ITEMS)
+  const [scanIdx, setScanIdx] = useState(0)
+  const [internetOn, setInternetOn] = useState(true)
+  const [splitBill, setSplitBill] = useState(true)
+  const [drawerOnly, setDrawerOnly] = useState(true)
+  const [yearly, setYearly] = useState(false)
+  const [activeQuote, setActiveQuote] = useState(0)
   const [openFaq, setOpenFaq] = useState<number | null>(0)
 
-  const billTotal = cart.reduce((sum, item) => sum + item.qty * item.price, 0)
-  const paidAmount = partialUdhaar ? Math.round(billTotal * 0.65) : billTotal
-  const dueAmount = billTotal - paidAmount
+  const total = items.reduce((s, i) => s + i.qty * i.price, 0)
+  const paidToday = splitBill ? Math.round(total * 0.65) : total
+  const dueKhata = total - paidToday
 
-  const handleSimulateScan = () => {
-    const nextItem = EXTRA_SKUS[skuIndex % EXTRA_SKUS.length]
-    setCart((prev) => {
-      const exists = prev.find((i) => i.id === nextItem.id)
-      if (exists) {
-        return prev.map((i) => (i.id === nextItem.id ? { ...i, qty: i.qty + 1 } : i))
-      }
-      return [...prev, nextItem]
+  const addItem = () => {
+    const next = MORE_ITEMS[scanIdx % MORE_ITEMS.length]
+    setItems((prev) => {
+      const found = prev.find((i) => i.id === next.id)
+      if (found) return prev.map((i) => (i.id === next.id ? { ...i, qty: i.qty + 1 } : i))
+      return [...prev, next]
     })
-    setSkuIndex((i) => i + 1)
+    setScanIdx((n) => n + 1)
   }
 
+  // Navbar floating glass pill trigger
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 56)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // Auto-advance 4-step "How it works"
+  useEffect(() => {
+    if (howHovered) return
+    const id = window.setTimeout(() => {
+      setActiveStep((s) => (s + 1) % HOW_STEPS.length)
+    }, 5500)
+    return () => clearTimeout(id)
+  }, [activeStep, howHovered])
+
+  // Auto-cycle testimonials
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      setActiveQuote((q) => (q + 1) % TESTIMONIALS.length)
+    }, 6500)
+    return () => clearTimeout(id)
+  }, [activeQuote])
+
+  // GSAP Summit Teams Animations
   useLayoutEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
     const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>('.workflow-step-card').forEach((card, idx) => {
+      // Hero load: mountain settles from zoom + words rise from masks
+      gsap.fromTo('.fp-hero-bg', { scale: 1.12 }, { scale: 1, duration: 1.5, ease: 'power3.out' })
+      gsap.from('.fp-eyebrow', { opacity: 0, filter: 'blur(8px)', y: 12, duration: 0.85, ease: 'power3.out' })
+      gsap.from('.fp-word-inner', {
+        yPercent: 110,
+        opacity: 0,
+        duration: 0.9,
+        stagger: 0.06,
+        delay: 0.12,
+        ease: 'power3.out',
+      })
+      gsap.from('.fp-hero-sub', { opacity: 0, y: 18, duration: 0.8, delay: 0.42, ease: 'power3.out' })
+
+      // Hero scroll: frame closes to rounded card, photo sinks, copy lifts
+      gsap.to('.fp-hero-frame', {
+        clipPath: 'inset(3% 3% 4% 3% round 28px)',
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.fp-hero-wrap',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      })
+      gsap.to('.fp-hero-bg', {
+        yPercent: 12,
+        scale: 1.08,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.fp-hero-wrap',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      })
+      gsap.to('.fp-hero-copy', {
+        y: -70,
+        opacity: 0.15,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.fp-hero-wrap',
+          start: '10% top',
+          end: '80% top',
+          scrub: 0.6,
+        },
+      })
+
+      // Live app preview tilts up out of alpine lake and lies flat
+      gsap.fromTo(
+        '.fp-preview-tilt',
+        { rotateX: 16, y: 50, scale: 0.94 },
+        {
+          rotateX: 0,
+          y: 0,
+          scale: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.fp-preview-section',
+            start: 'top 90%',
+            end: 'top 25%',
+            scrub: 0.7,
+          },
+        }
+      )
+
+      // Pricing cards deal in on scroll
+      gsap.from('.fp-plan-card', {
+        y: 36,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.1,
+        ease: 'power3.out',
+        clearProps: 'all',
+        scrollTrigger: { trigger: '.fp-plans-grid', start: 'top 88%', once: true },
+      })
+
+      // CTA window opens on scroll
+      gsap.fromTo(
+        '.fp-cta-window',
+        { clipPath: 'inset(8% 6% 8% 6% round 28px)', scale: 0.96 },
+        {
+          clipPath: 'inset(0% 0% 0% 0% round 28px)',
+          scale: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.fp-cta-window',
+            start: 'top 92%',
+            end: 'top 35%',
+            scrub: 0.7,
+          },
+        }
+      )
+
+      // Footer giant serif wordmark rises out of the range
+      gsap.fromTo(
+        '.fp-footer-wordmark',
+        { yPercent: 32, opacity: 0.15, letterSpacing: '0.06em' },
+        {
+          yPercent: 0,
+          opacity: 1,
+          letterSpacing: '-0.02em',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.fp-footer',
+            start: 'top 95%',
+            end: 'bottom bottom',
+            scrub: 0.7,
+          },
+        }
+      )
+
+      // Active section indicator dot in navbar
+      const keys: SectionKey[] = ['how', 'features', 'pricing', 'stories', 'faq']
+      keys.forEach((k) => {
+        const el = document.getElementById(k)
+        if (!el) return
         ScrollTrigger.create({
-          trigger: card,
-          start: 'top 55%',
-          end: 'bottom 45%',
-          onEnter: () => setActiveStep(idx),
-          onEnterBack: () => setActiveStep(idx),
+          trigger: el,
+          start: 'top 50%',
+          end: 'bottom 50%',
+          onEnter: () => setActiveNav(k),
+          onEnterBack: () => setActiveNav(k),
         })
       })
 
-      if (!prefersReducedMotion) {
-        gsap.to('.scroll-progress-bar', {
-          scaleX: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: rootRef.current,
-            start: 'top top',
-            end: 'bottom bottom',
-            scrub: 0.2,
+      // KPI count-up
+      gsap.utils.toArray<HTMLElement>('.fp-count').forEach((el) => {
+        const target = parseFloat(el.dataset.target || '0')
+        const prefix = el.dataset.prefix || ''
+        const suffix = el.dataset.suffix || ''
+        const st = { val: 0 }
+        gsap.to(st, {
+          val: target,
+          duration: 1.2,
+          ease: 'power2.out',
+          scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+          onUpdate: () => {
+            el.textContent = `${prefix}${Math.round(st.val)}${suffix}`
           },
         })
+      })
 
-        gsap.from('.hero-anim', {
-          y: 24,
+      // Generic card reveals
+      gsap.utils.toArray<HTMLElement>('.fp-reveal').forEach((el) => {
+        gsap.from(el, {
+          y: 26,
           opacity: 0,
-          duration: 0.8,
-          stagger: 0.1,
+          duration: 0.65,
           ease: 'power3.out',
-          clearProps: 'transform',
+          clearProps: 'all',
+          scrollTrigger: { trigger: el, start: 'top 90%', once: true },
         })
+      })
 
-        gsap.to('.hero-copy-layer', {
-          y: -48,
-          opacity: 0.18,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.hero-sticky-stage',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.8,
-          },
-        })
-
-        gsap.fromTo(
-          '.hero-image-frame',
-          { rotateY: -16, rotateX: 9, scale: 0.9, y: 32 },
-          {
-            rotateY: 0,
-            rotateX: 0,
-            scale: 1,
-            y: -8,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '.hero-sticky-stage',
-              start: 'top 75%',
-              end: 'bottom 30%',
-              scrub: 1,
-            },
-          }
-        )
-
-        gsap.to('.hero-bg-layer', {
-          yPercent: 7,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.hero-sticky-stage',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 1,
-          },
-        })
-
-        gsap.fromTo(
-          '.hero-summary-card',
-          { y: 48, opacity: 0, rotate: -4 },
-          {
-            y: 0,
-            opacity: 1,
-            rotate: 0,
-            duration: 0.8,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: '.hero-sticky-stage',
-              start: 'top 75%',
-              once: true,
-            },
-          }
-        )
-
-        gsap.fromTo(
-          '.hero-device-frame',
-          { rotateX: 18, scale: 0.9, y: 64 },
-          {
-            rotateX: 0,
-            scale: 1,
-            y: 0,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '.hero-device-wrap',
-              start: 'top 95%',
-              end: 'top 24%',
-              scrub: 1,
-            },
-          }
-        )
-
-        gsap.fromTo(
-          '.workflow-module-panel',
-          { y: 72, rotateY: -12, rotateX: 5, scale: 0.93, opacity: 0.45 },
-          {
-            y: 0,
-            rotateY: 0,
-            rotateX: 0,
-            scale: 1,
-            opacity: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '#workflow',
-              start: 'top 88%',
-              end: 'top 25%',
-              scrub: 0.9,
-            },
-          }
-        )
-
-        gsap.utils.toArray<HTMLElement>('.flick-site section h2').forEach((heading) => {
-          gsap.fromTo(
-            heading,
-            { y: 42, opacity: 0, filter: 'blur(7px)' },
-            {
-              y: 0,
-              opacity: 1,
-              filter: 'blur(0px)',
-              duration: 0.8,
-              ease: 'power3.out',
-              clearProps: 'transform,opacity,filter',
-              scrollTrigger: {
-                trigger: heading,
-                start: 'top 86%',
-                once: true,
-              },
-            }
-          )
-        })
-
-        gsap.utils
-          .toArray<HTMLElement>(
-            '.principle-card, .workflow-step-card, .bento-card, .retail-card, .pricing-card'
-          )
-          .forEach((card, idx) => {
-            gsap.fromTo(
-              card,
-              { y: 58, rotateX: 10, scale: 0.94, opacity: 0, filter: 'blur(6px)' },
-              {
-                y: 0,
-                rotateX: 0,
-                scale: 1,
-                opacity: 1,
-                filter: 'blur(0px)',
-                duration: 0.85,
-                delay: (idx % 4) * 0.06,
-                ease: 'power3.out',
-                clearProps: 'transform,opacity,filter',
-                scrollTrigger: {
-                  trigger: card,
-                  start: 'top 88%',
-                  once: true,
-                },
-              }
-            )
-          })
-
-        gsap.fromTo(
-          '.site-cta-surface',
-          { y: 56, scale: 0.94, opacity: 0 },
-          {
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 0.85,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              trigger: '#cta',
-              start: 'top 84%',
-              once: true,
-            },
-          }
-        )
-
-        gsap.fromTo(
-          '.architecture-band .architecture-item',
-          { y: 20, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.5,
-            stagger: 0.06,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              trigger: '.architecture-band',
-              start: 'top 90%',
-              once: true,
-            },
-          }
-        )
-      }
-
-      if (typeof document !== 'undefined' && 'fonts' in document) {
-        document.fonts.ready.then(() => ScrollTrigger.refresh())
-      }
-      setTimeout(() => ScrollTrigger.refresh(), 350)
+      setTimeout(() => ScrollTrigger.refresh(), 250)
     }, rootRef)
 
     return () => ctx.revert()
   }, [])
 
-  useLayoutEffect(() => {
-    if (previousActiveStepRef.current === activeStep) {
-      return
-    }
+  // Pointer parallax on hero
+  const onHeroMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (!heroRef.current) return
+    const r = heroRef.current.getBoundingClientRect()
+    const nx = (e.clientX - r.left) / r.width - 0.5
+    const ny = (e.clientY - r.top) / r.height - 0.5
+    gsap.to('.fp-hero-parallax', { x: -nx * 24, y: -ny * 16, duration: 0.7, ease: 'power2.out' })
+  }
 
-    previousActiveStepRef.current = activeStep
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return
-    }
+  // Spotlight hover on pricing cards
+  const onSpotMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
+    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
+  }
 
-    const stateContent = rootRef.current?.querySelector<HTMLElement>('.workflow-state-content')
-    if (!stateContent) {
-      return
-    }
-
-    const transition = gsap.fromTo(
-      stateContent,
-      { y: 22, rotateX: 5, opacity: 0.45, filter: 'blur(5px)' },
-      {
-        y: 0,
-        rotateX: 0,
-        opacity: 1,
-        filter: 'blur(0px)',
-        duration: 0.65,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity,filter',
-      }
-    )
-
-    return () => {
-      transition.kill()
-    }
-  }, [activeStep])
-
-  const pageBg = isDark ? 'bg-[#0B0D14] text-slate-100' : 'bg-[#F5F7FA] text-slate-900'
-  const cardBg = isDark
-    ? 'border-white/10 bg-[#11141C] text-slate-100'
-    : 'border-slate-200 bg-white text-slate-900'
-  const innerBg = isDark
-    ? 'border-white/10 bg-[#151922]'
-    : 'border-slate-200 bg-slate-50'
-  const innerTileBg = isDark
-    ? 'border-white/10 bg-[#1A1E28]'
-    : 'border-slate-200 bg-white'
-  const headingCls = isDark ? 'text-white' : 'text-slate-950'
-  const subTextCls = isDark ? 'text-slate-400' : 'text-slate-600'
-  const kickerCls = isDark ? 'text-sky-200' : 'text-sky-800'
+  const activeTabIdx = TABS.findIndex((t) => t.id === tab)
+  const featuredQuote = TESTIMONIALS[activeQuote]
 
   return (
-    <div
-      ref={rootRef}
-      data-theme={isDark ? 'dark' : 'light'}
-      className={`flick-site relative min-h-screen overflow-x-clip transition-colors duration-300 ${pageBg}`}
-    >
-      {/* Top Scroll Progress Bar */}
-      <div className="site-progress-track fixed inset-x-0 top-0 z-[60] h-[2px]">
-        <div className="scroll-progress-bar h-full origin-left scale-x-0" />
-      </div>
-
-      {/* Navbar */}
-      <header
-        className="site-header sticky top-0 z-50 border-b backdrop-blur-md transition-colors duration-300"
-      >
-        <div className="site-header-inner relative mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6">
-          <a
-            href="#"
-            className={`site-brand flex shrink-0 items-center gap-2 whitespace-nowrap text-base font-semibold sm:gap-2.5 sm:text-lg ${headingCls}`}
-          >
-            <img
-              src={flickLogo}
-              alt=""
-              className="site-logo h-8 w-8 shrink-0 rounded-md object-cover"
-            />
+    <div ref={rootRef} className="min-h-screen overflow-x-clip bg-[#09090b] text-[#f5f4f0]">
+      {/* Floating Glass Pill Navbar */}
+      <div className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:px-4 sm:pt-4">
+        <header
+          className={`fp-nav flex w-full max-w-6xl items-center justify-between gap-3 border border-transparent px-3.5 py-2 sm:gap-4 sm:px-5 sm:py-2.5 ${
+            scrolled ? 'is-scrolled' : ''
+          }`}
+        >
+          <a href="#" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-sm font-bold text-white">
+            <img src={flickLogo} alt="Flick POS" className="h-7 w-7 rounded-md border border-white/15 object-cover" />
             <span>Flick POS</span>
           </a>
 
-          <nav
-            id="primary-navigation"
-            aria-label="Main navigation"
-            className={`site-nav ${mobileMenuOpen ? 'is-open' : ''}`}
-          >
-            <a href="#preview" onClick={() => setMobileMenuOpen(false)}>
-              Interactive UI
-            </a>
-            <a href="#workflow" onClick={() => setMobileMenuOpen(false)}>
-              How It Works
-            </a>
-            <a href="#capabilities" onClick={() => setMobileMenuOpen(false)}>
-              Capabilities
-            </a>
-            <a href="#pricing" onClick={() => setMobileMenuOpen(false)}>
-              Pricing
-            </a>
-            <a href="#faq" onClick={() => setMobileMenuOpen(false)}>
-              FAQ
-            </a>
-            <a
-              href="#cta"
-              className="mobile-demo-link"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Book a demo
-            </a>
-          </nav>
-
-          <div className="flex shrink-0 items-center gap-2 whitespace-nowrap sm:gap-2.5">
-            <button
-              type="button"
-              onClick={() => setIsDark((current) => !current)}
-              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              aria-pressed={isDark}
-              className="site-theme-toggle"
-            >
-              {isDark ? 'Dark mode' : 'Light mode'}
-            </button>
-
-            <a
-              href="#cta"
-              className="site-demo-link"
-            >
-              Book a demo
-            </a>
-
-            <button
-              type="button"
-              className="site-menu-toggle"
-              aria-controls="primary-navigation"
-              aria-expanded={mobileMenuOpen}
-              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-              onClick={() => setMobileMenuOpen((open) => !open)}
-            >
-              <span />
-              <span />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <section className="hero-sticky-stage hero-section relative">
-        <div className="hero-sticky-content hero-layout mx-auto grid w-full max-w-6xl items-center">
-          <div className="hero-copy-layer">
-            <div className="hero-copy">
-              <p className="hero-kicker hero-anim">Made for the rhythm of Indian retail</p>
-              <h1 className="hero-title hero-anim">
-                A smoother day. <span>At the counter.</span>
-              </h1>
-              <p className="hero-description hero-anim">
-                Billing, stock and digital Khata in one simple place. Keep serving customers—even
-                when the internet steps away.
-              </p>
-
-              <div className="hero-actions hero-anim">
-                <a href="#preview" className="hero-primary-action">
-                  Explore the POS <span aria-hidden="true">↗</span>
-                </a>
-                <a href="#pricing" className="hero-secondary-action">
-                  See pricing
-                </a>
-              </div>
-
-              <div className="hero-proof-row hero-anim" aria-label="Flick POS features">
-                <span>Offline-ready</span>
-                <span>Inventory</span>
-                <span>Digital Khata</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="hero-visual hero-anim">
-            <div className="hero-image-frame">
-              <img
-                src={posDashboardBg}
-                alt="Flick POS dashboard showing a modern retail checkout"
-                width="1365"
-                height="768"
-                fetchPriority="high"
-                className="hero-bg-layer"
-              />
-            </div>
-
-            <div className="hero-summary-card">
-              <div className="hero-summary-top">
-                <span className="hero-summary-dot" />
-                <span>Counter preview</span>
-                <span className="hero-summary-demo">DEMO</span>
-              </div>
-              <div className="hero-summary-main">
-                <div>
-                  <p>Current bill</p>
-                  <strong>₹{billTotal.toLocaleString('en-IN')}</strong>
-                </div>
-                <span className="hero-summary-arrow" aria-hidden="true">↗</span>
-              </div>
-              <p className="hero-summary-foot">{cart.length} products · ready to checkout</p>
-            </div>
-
-            <div className="hero-orbit-label" aria-hidden="true">
-              <span>01</span> / RETAIL, SIMPLIFIED
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3D Scroll-Scrubbed Interactive POS Simulator */}
-      <section id="preview" className="relative z-20 -mt-36 mx-auto max-w-6xl px-6 pb-20">
-        <div className="hero-device-wrap [perspective:1400px]">
-          <div
-            className={`hero-device-frame mx-auto max-w-5xl rounded-2xl border p-3 sm:p-5 ${
-              isDark
-                ? 'border-cyan-300/25 bg-[#091324]/90 shadow-[0_32px_90px_-15px_rgba(34,211,238,0.22)]'
-                : 'border-slate-200/90 bg-white/95 shadow-[0_30px_80px_-20px_rgba(15,23,42,0.18)]'
-            }`}
-          >
-            {/* Simulator Top Chrome */}
-            <div
-              className={`flex flex-wrap items-center justify-between gap-3 border-b pb-4 ${
-                isDark ? 'border-cyan-300/15' : 'border-slate-100'
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-3 w-3 rounded-sm bg-rose-400" />
-                  <span className="h-3 w-3 rounded-sm bg-amber-400" />
-                  <span className="h-3 w-3 rounded-sm bg-emerald-400" />
-                </div>
-                <span className={`text-xs font-semibold ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                  Counter #01 • {isOffline ? 'Offline Mode (Room SQLite)' : 'Cloud Synced (Firestore)'}
-                </span>
-                <button
-                  type="button"
-                  aria-pressed={isOffline}
-                  onClick={() => setIsOffline((offline) => !offline)}
-                  className={`rounded-md border px-2.5 py-0.5 text-[11px] font-semibold transition ${
-                    isOffline
-                      ? isDark
-                        ? 'border-amber-400/40 bg-amber-500/15 text-amber-200'
-                        : 'border-amber-300 bg-amber-50 text-amber-800'
-                      : isDark
-                      ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
-                      : 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                  }`}
-                >
-                  {isOffline ? '● Offline queue active' : '● Online sync live'}
-                </button>
-              </div>
-
-              <div
-                className={`simulator-tabs flex rounded-lg border p-1 text-xs ${
-                  isDark ? 'border-cyan-300/20 bg-[#050B16]' : 'border-slate-200 bg-slate-100'
+          <nav className="hidden items-center gap-6 whitespace-nowrap text-[13px] font-medium text-[#f5f4f0]/75 md:flex">
+            {[
+              { id: 'how', label: 'How it works' },
+              { id: 'features', label: 'Live preview' },
+              { id: 'pricing', label: 'Pricing' },
+              { id: 'stories', label: 'Stories' },
+              { id: 'faq', label: 'FAQ' },
+            ].map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={`relative py-1 transition hover:text-white ${
+                  activeNav === item.id ? 'text-white' : ''
                 }`}
               >
-                {(['checkout', 'khata', 'inventory', 'analytics'] as PreviewTab[]).map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    aria-pressed={activeTab === tab}
-                    className={`simulator-tab rounded-md px-3.5 py-1.5 font-semibold transition ${
-                      activeTab === tab
-                        ? isDark
-                          ? 'bg-cyan-400 text-slate-950 shadow'
-                          : 'bg-white text-slate-950 shadow-xs'
-                        : isDark
-                        ? 'text-slate-400 hover:text-cyan-200'
-                        : 'text-slate-600 hover:text-slate-950'
-                    }`}
-                  >
-                    {tab === 'checkout'
-                      ? 'POS Checkout'
-                      : tab === 'khata'
-                      ? 'Khata Ledger'
-                      : tab === 'inventory'
-                      ? 'Inventory'
-                      : 'Analytics'}
-                  </button>
-                ))}
-              </div>
+                {item.label}
+                {activeNav === item.id && (
+                  <span className="absolute -bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#f3b27a]" />
+                )}
+              </a>
+            ))}
+          </nav>
+
+          <a
+            href="#pricing"
+            className="shrink-0 whitespace-nowrap rounded-full bg-[#f5f4f0] px-4 py-1.5 text-xs font-semibold text-[#09090b] transition hover:bg-[#f3b27a]"
+          >
+            Start free
+          </a>
+        </header>
+      </div>
+
+      {/* 1. Framed Retail Storefront Hero */}
+      <section ref={heroRef} onMouseMove={onHeroMove} className="fp-hero-wrap relative min-h-[100svh] sm:h-[105svh] sm:min-h-[680px]">
+        <div
+          className="fp-hero-frame relative flex min-h-[100svh] h-full w-full items-center justify-center overflow-hidden bg-[#151821]"
+          style={{ clipPath: 'inset(0% 0% 0% 0% round 0px)' }}
+        >
+          {/* Mountain backdrop + warm alpine fallback gradient */}
+          <div className="fp-hero-parallax pointer-events-none absolute inset-[-4%]">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_65%,#d9a582_0%,#685872_32%,#1f2536_70%,#09090b_100%)]" />
+            <img
+              src={HERO_IMG}
+              alt="Modern retail store glowing warmly at twilight"
+              className="fp-hero-bg h-full w-full object-cover object-center opacity-90 will-change-transform"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none'
+              }}
+            />
+          </div>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#09090b]/55 via-[#09090b]/25 to-[#09090b]" />
+
+          {/* Copy */}
+          <div className="fp-hero-copy relative z-10 flex w-full flex-col items-center justify-center px-4 py-24 text-center sm:px-6 sm:pt-20">
+            <div className="fp-eyebrow mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-[11px] font-medium text-[#f5f4f0]/90 backdrop-blur-md sm:mb-6 sm:px-3.5 sm:text-xs">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#f3b27a]" />
+              <span>Made for Indian shops · Works without internet</span>
             </div>
 
-            {/* Simulator Workspace */}
-            <div className="mt-5 text-left">
-              {activeTab === 'checkout' && (
-                <div className="grid gap-4 md:grid-cols-3">
-                  <div className={`rounded-xl border p-4 md:col-span-2 ${innerBg}`}>
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <span className={`text-xs font-bold uppercase tracking-wider ${kickerCls}`}>
-                        Active bill · CameraX + ML Kit
-                      </span>
-                      <button
-                        onClick={handleSimulateScan}
-                        className={`simulator-action rounded-md px-3 py-1 text-xs font-semibold transition ${
-                          isDark
-                            ? 'bg-cyan-400 text-slate-950 hover:bg-cyan-300'
-                            : 'bg-slate-950 text-white hover:bg-sky-600'
-                        }`}
-                      >
-                        Add scanned item
-                      </button>
-                    </div>
+            <h1 className="max-w-4xl text-[34px] font-bold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-[72px]">
+              <span className="block">
+                {['Billing,', 'stock', 'and'].map((w) => (
+                  <span key={w} className="fp-word-mask mr-[0.22em]">
+                    <span className="fp-word-inner">{w}</span>
+                  </span>
+                ))}
+              </span>
+              <span className="font-serif-display block font-normal italic text-[#f3b27a]">
+                {['Khata,', 'made', 'simple.'].map((w) => (
+                  <span key={w} className="fp-word-mask mr-[0.18em]">
+                    <span className="fp-word-inner">{w}</span>
+                  </span>
+                ))}
+              </span>
+            </h1>
 
-                    <div
-                      className={`divide-y rounded-xl border px-4 ${
-                        isDark
-                          ? 'divide-cyan-300/10 border-cyan-300/10 bg-[#091528]'
-                          : 'divide-slate-200/80 border-slate-200 bg-white'
-                      }`}
-                    >
-                      {cart.map((item) => (
-                        <div key={item.id} className="flex items-center justify-between py-3 text-sm">
-                          <div>
-                            <p className={`font-semibold ${headingCls}`}>{item.name}</p>
-                            <p className={`font-mono-num text-xs ${subTextCls}`}>
-                              SKU {item.sku} • Qty {item.qty} × ₹{item.price}
-                            </p>
-                          </div>
-                          <span className={`font-mono-num font-bold ${isDark ? 'text-cyan-300' : 'text-slate-950'}`}>
-                            ₹{item.qty * item.price}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+            <p className="fp-hero-sub mt-6 max-w-xl text-base leading-relaxed text-[#f5f4f0]/80 sm:text-lg">
+              Make bills in seconds, track every item on your shelf, and keep customer balances
+              accurate—even when the internet stops during rush hour.
+            </p>
 
-                  {/* Split Payment Card */}
-                  <div
-                    className={`flex flex-col justify-between rounded-xl border p-5 ${
-                      isDark
-                        ? 'border-cyan-400/25 bg-gradient-to-b from-cyan-500/10 to-[#060E1C]'
-                        : 'border-sky-200 bg-gradient-to-b from-sky-50/80 to-white'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className={`text-xs font-bold uppercase tracking-wider ${kickerCls}`}>
-                          Split Payment
-                        </span>
-                        <button
-                          onClick={() => setPartialUdhaar((partial) => !partial)}
-                          className={`rounded-md border px-2.5 py-0.5 text-[11px] font-semibold transition ${
-                            partialUdhaar
-                              ? isDark
-                                ? 'border-amber-400/30 bg-amber-400/20 text-amber-200'
-                                : 'border-amber-300 bg-amber-100 text-amber-800'
-                              : isDark
-                              ? 'border-emerald-400/30 bg-emerald-400/20 text-emerald-200'
-                              : 'border-emerald-300 bg-emerald-100 text-emerald-800'
-                          }`}
-                        >
-                          {partialUdhaar ? 'Partial Udhaar On' : 'Full Cash'}
-                        </button>
-                      </div>
-
-                      <div className="mt-4 space-y-2.5 text-sm">
-                        <div className={`flex justify-between ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                          <span>Bill Total</span>
-                          <span className={`font-mono-num font-bold ${headingCls}`}>₹{billTotal}</span>
-                        </div>
-                        <div className={`flex justify-between ${isDark ? 'text-emerald-300' : 'text-emerald-700'}`}>
-                          <span>Paid (Cash-in-Hand)</span>
-                          <span className="font-mono-num font-bold">₹{paidAmount}</span>
-                        </div>
-                        <div
-                          className={`flex justify-between border-t pt-2.5 ${
-                            isDark
-                              ? 'border-cyan-300/15 text-amber-300'
-                              : 'border-sky-100 text-amber-700'
-                          }`}
-                        >
-                          <span>Posted to Khata</span>
-                          <span className="font-mono-num font-bold">₹{dueAmount}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-6">
-                      <div
-                        className={`simulator-complete rounded-lg py-2.5 text-center text-xs font-bold shadow-md ${
-                          isDark
-                            ? 'bg-cyan-400 text-slate-950 shadow-cyan-500/20'
-                            : 'bg-sky-600 text-white shadow-sky-600/20'
-                        }`}
-                      >
-                        {isOffline ? 'Save Offline to Room SQLite' : 'Complete & Sync Bill'}
-                      </div>
-                      <p className={`mt-2 text-center text-[11px] ${subTextCls}`}>
-                        {dueAmount > 0
-                          ? `Only ₹${dueAmount} dueAmount posts to Khata`
-                          : 'Zero balance due • Full cash settled'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'khata' && (
-                <div className={`rounded-xl border p-4 ${innerBg}`}>
-                  <div className="mb-3 flex items-center justify-between">
-                    <span className={`text-xs font-bold uppercase tracking-wider ${kickerCls}`}>
-                      Digital Khata &amp; Udhaar Auto-Posting
-                    </span>
-                    <span
-                      className={`rounded-md px-2.5 py-0.5 text-xs font-semibold ${
-                        isDark ? 'bg-amber-400/20 text-amber-200' : 'bg-amber-100 text-amber-800'
-                      }`}
-                    >
-                      3 Active Credit Accounts
-                    </span>
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-3">
-                    {[
-                      { name: 'Ramesh Kirana', due: '₹1,420', note: 'Partial Udhaar • Bill #1042' },
-                      { name: 'Suresh Traders', due: '₹3,850', note: 'Due in 5 days • Verified' },
-                      { name: 'Meena General', due: `₹${dueAmount || 207}`, note: 'Live from Counter #01' },
-                    ].map((entry) => (
-                      <div key={entry.name} className={`rounded-xl border p-4 ${innerTileBg}`}>
-                        <p className={`font-semibold ${headingCls}`}>{entry.name}</p>
-                        <p className={`font-mono-num mt-1 text-2xl font-bold ${isDark ? 'text-amber-300' : 'text-amber-600'}`}>
-                          {entry.due}
-                        </p>
-                        <p className={`mt-1 text-xs ${subTextCls}`}>{entry.note}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'inventory' && (
-                <div className={`rounded-xl border p-4 ${innerBg}`}>
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <span className={`text-xs font-bold uppercase tracking-wider ${kickerCls}`}>
-                      Live Stock &amp; Low-Inventory Alerts
-                    </span>
-                    <span
-                      className={`rounded-md px-2.5 py-0.5 text-xs font-semibold ${
-                        isDark ? 'bg-rose-500/20 text-rose-200' : 'bg-rose-100 text-rose-800'
-                      }`}
-                    >
-                      2 SKUs Below Reorder Point
-                    </span>
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-3">
-                    {[
-                      {
-                        name: 'Tata Sampann Toor Dal',
-                        stock: '42 units',
-                        status: 'In Stock',
-                        tone: isDark
-                          ? 'text-emerald-300 bg-emerald-500/15 border-emerald-400/30'
-                          : 'text-emerald-700 bg-emerald-50 border-emerald-200',
-                      },
-                      {
-                        name: 'Fortune Sunlite Oil 1L',
-                        stock: '6 units',
-                        status: 'Low Stock',
-                        tone: isDark
-                          ? 'text-amber-300 bg-amber-500/15 border-amber-400/30'
-                          : 'text-amber-700 bg-amber-50 border-amber-200',
-                      },
-                      {
-                        name: 'Amul Gold Milk 500ml',
-                        stock: '3 units',
-                        status: 'Restock Now',
-                        tone: isDark
-                          ? 'text-rose-300 bg-rose-500/15 border-rose-400/30'
-                          : 'text-rose-700 bg-rose-50 border-rose-200',
-                      },
-                    ].map((sku) => (
-                      <div key={sku.name} className={`rounded-xl border p-4 ${innerTileBg}`}>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${sku.tone}`}>
-                            {sku.status}
-                          </span>
-                          <span className={`font-mono-num text-xs font-bold ${headingCls}`}>{sku.stock}</span>
-                        </div>
-                        <p className={`mt-2.5 text-sm font-semibold ${headingCls}`}>{sku.name}</p>
-                        <p className={`mt-1 text-xs ${subTextCls}`}>Synced with Room SQLite</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'analytics' && (
-                <div className={`rounded-xl border p-4 ${innerBg}`}>
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                    <span className={`text-xs font-bold uppercase tracking-wider ${kickerCls}`}>
-                      Counter Analytics • Today
-                    </span>
-                    <button
-                      onClick={() => setCashOnly(!cashOnly)}
-                      className={`rounded-md border px-3.5 py-1 text-xs font-semibold transition ${
-                        isDark
-                          ? 'border-cyan-400/35 bg-cyan-500/15 text-cyan-200 hover:bg-cyan-500/25'
-                          : 'border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100'
-                      }`}
-                    >
-                      Toggle: {cashOnly ? 'Cash-in-Hand Only' : 'Total Billed Revenue'}
-                    </button>
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-3">
-                    <div className={`rounded-xl border p-4 ${innerTileBg}`}>
-                      <p className={`text-xs font-medium ${subTextCls}`}>
-                        {cashOnly ? 'Cash-in-Hand Collected' : 'Total Billed Revenue'}
-                      </p>
-                      <p className={`font-mono-num mt-1 text-3xl font-bold ${headingCls}`}>
-                        {cashOnly ? '₹18,450' : '₹24,920'}
-                      </p>
-                    </div>
-                    <div className={`rounded-xl border p-4 ${innerTileBg}`}>
-                      <p className={`text-xs font-medium ${subTextCls}`}>Bills Processed</p>
-                      <p className={`font-mono-num mt-1 text-3xl font-bold ${isDark ? 'text-emerald-300' : 'text-emerald-600'}`}>
-                        142
-                      </p>
-                    </div>
-                    <div className={`rounded-xl border p-4 ${innerTileBg}`}>
-                      <p className={`text-xs font-medium ${subTextCls}`}>Firestore Sync Status</p>
-                      <p className={`font-mono-num mt-1 text-3xl font-bold ${kickerCls}`}>
-                        {isOffline ? 'Queued' : 'Ready'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
+            <div className="fp-hero-sub mt-9 flex flex-wrap items-center justify-center gap-3.5">
+              <a
+                href="#pricing"
+                className="rounded-full bg-[#f5f4f0] px-6 py-3 text-sm font-semibold text-[#09090b] transition hover:bg-[#f3b27a]"
+              >
+                Start free — ₹0/month
+              </a>
+              <a
+                href="#features"
+                className="rounded-full border border-white/25 bg-black/35 px-6 py-3 text-sm font-medium text-white backdrop-blur-md transition hover:border-white/50 hover:bg-white/10"
+              >
+                Try the live register ↓
+              </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Platform architecture */}
-      <div
-        className={`architecture-band border-y py-5 ${
-          isDark ? 'border-cyan-300/15 bg-[#081121]' : 'border-slate-200 bg-white'
-        }`}
-      >
-        <div className="architecture-list mx-auto max-w-6xl px-6">
-          {[
-            'Room SQLite v7',
-            'Cloud Firestore Multi-Tenant',
-            'Google ML Kit Barcode',
-            'CameraX Vision',
-            'Partial Udhaar Ledger',
-            'Total vs Cash-in-Hand',
-            'Biometric Admin Lock',
-            'Jetpack Compose Haze UI',
-          ].map((tech) => (
-            <span key={tech} className="architecture-item">
-              {tech}
+      {/* 2. Masked Endless Shop-Types Marquee */}
+      <div className="fp-marquee-mask overflow-hidden border-y border-white/10 py-6">
+        <div className="fp-marquee-track items-center gap-14 text-sm font-medium tracking-wide text-[#f5f4f0]/55">
+          {[...SHOP_MARQUEE, ...SHOP_MARQUEE].map((shop, i) => (
+            <span key={`${shop}-${i}`} className="flex items-center gap-14 whitespace-nowrap">
+              <span className={i % 2 === 0 ? 'font-serif-display text-lg text-[#f5f4f0]/75' : ''}>{shop}</span>
+              <span className="h-1 w-1 rounded-full bg-[#f3b27a]/70" />
             </span>
           ))}
         </div>
       </div>
 
+      {/* KPI Strip */}
       <section className="mx-auto max-w-6xl px-6 py-16">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { value: 'Offline', label: 'Bills save on-device before syncing' },
-            { value: 'CameraX', label: 'Barcode scanning on Android' },
-            { value: 'Khata', label: 'Paid and due amounts stay separate' },
-            { value: 'Firestore', label: 'Cloud sync resumes when connected' },
-          ].map((item) => (
-            <div key={item.value} className={`principle-card rounded-2xl border p-6 ${cardBg}`}>
-              <p className={`font-mono-num text-xl font-semibold ${headingCls}`}>{item.value}</p>
-              <p className={`mt-2 text-sm ${subTextCls}`}>{item.label}</p>
+            { target: 0, prefix: '₹', suffix: '', label: 'Cost to start on your first counter' },
+            { target: 1, prefix: '', suffix: ' tap', label: 'To split Cash and Khata on one bill' },
+            { target: 1, prefix: '', suffix: ' min', label: 'To match your cash drawer at night' },
+            { target: 100, prefix: '', suffix: '%', label: 'Safe billing during internet cuts' },
+          ].map((k) => (
+            <div key={k.label} className="fp-glass fp-reveal rounded-2xl p-6">
+              <p className="fp-count tabular-nums text-4xl font-bold text-[#f3b27a]" data-target={k.target} data-prefix={k.prefix} data-suffix={k.suffix}>
+                {k.prefix}0{k.suffix}
+              </p>
+              <p className="mt-2 text-sm text-[#f5f4f0]/65">{k.label}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Sticky Scroll Storytelling Workflow */}
-      <section id="workflow" className="mx-auto max-w-6xl px-6 py-20">
-        <div className="mb-14 max-w-2xl">
-          <p className={`text-xs font-semibold ${kickerCls}`}>How it works</p>
-          <h2 className={`mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl ${headingCls}`}>
-            From barcode scan to synced ledger
+      {/* 3. Auto-Advancing 4-Step "How It Works" */}
+      <section id="how" className="mx-auto max-w-6xl px-6 py-20">
+        <div className="mb-12 max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f3b27a]">How it works</p>
+          <h2 className="mt-3 text-3xl font-bold text-white sm:text-5xl">
+            From first scan to <span className="font-serif-display font-normal italic text-[#f3b27a]">closing time.</span>
           </h2>
         </div>
 
-        <div className="grid items-start gap-12 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-6">
-            {WORKFLOW_STEPS.map((step, idx) => {
-              const isActive = activeStep === idx
+        <div
+          onMouseEnter={() => setHowHovered(true)}
+          onMouseLeave={() => setHowHovered(false)}
+          className="grid items-stretch gap-8 lg:grid-cols-12"
+        >
+          <div className="space-y-3 lg:col-span-5">
+            {HOW_STEPS.map((s, idx) => {
+              const active = activeStep === idx
               return (
                 <button
-                  key={step.num}
+                  key={s.num}
                   type="button"
                   onClick={() => setActiveStep(idx)}
-                  aria-pressed={isActive}
-                  data-active={isActive}
-                  className={`workflow-step-card block w-full rounded-2xl border p-6 text-left transition-all duration-300 ${
-                    isActive
-                      ? isDark
-                        ? 'border-cyan-400/60 bg-[#0D1A30] shadow-xl shadow-cyan-500/10'
-                        : 'border-sky-500 bg-white shadow-xl shadow-sky-500/10'
-                      : isDark
-                      ? 'border-cyan-300/15 bg-[#081121]/70 opacity-65 hover:opacity-100'
-                      : 'border-slate-200 bg-white/70 opacity-75 hover:opacity-100'
+                  className={`relative block w-full overflow-hidden rounded-2xl border p-5 text-left transition ${
+                    active ? 'border-[#f3b27a]/45 bg-white/[0.06]' : 'border-white/10 bg-white/[0.02] opacity-65 hover:opacity-100'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className={`font-mono-num text-xs font-medium ${kickerCls}`}>
-                        Step {step.num} · {step.tag}
-                    </span>
-                    <span
-                      className={`h-2.5 w-2.5 rounded-full transition-colors ${
-                        isActive
-                          ? isDark
-                            ? 'bg-sky-200'
-                            : 'bg-sky-700'
-                          : isDark
-                          ? 'bg-slate-600'
-                          : 'bg-slate-300'
-                      }`}
-                    />
+                  <div className="flex items-center justify-between text-xs font-semibold">
+                    <span className={active ? 'text-[#f3b27a]' : 'text-white/45'}>STEP {s.num}</span>
                   </div>
-                  <h3 className={`mt-3 text-xl font-bold ${headingCls}`}>{step.title}</h3>
-                  <p className={`mt-2 text-sm leading-relaxed ${subTextCls}`}>{step.desc}</p>
+                  <h3 className="mt-1.5 text-lg font-bold text-white">{s.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#f5f4f0]/65">{s.desc}</p>
+                  {active && (
+                    <div className="absolute inset-x-0 bottom-0 h-[2px] bg-white/10">
+                      <div key={activeStep} data-paused={howHovered} className="fp-step-bar h-full bg-[#f3b27a]" />
+                    </div>
+                  )}
                 </button>
               )
             })}
           </div>
 
-          <div className="lg:sticky lg:top-28 lg:col-span-6">
-            <div
-              className={`workflow-module-panel overflow-hidden rounded-2xl border p-6 ${
-                isDark
-                  ? 'border-cyan-300/25 bg-[#0A1528] shadow-2xl shadow-cyan-500/10'
-                  : 'border-slate-200 bg-white shadow-2xl shadow-slate-900/10'
-              }`}
-            >
-              <div
-                className={`flex items-center justify-between border-b pb-4 ${
-                  isDark ? 'border-cyan-300/15' : 'border-slate-100'
-                }`}
-              >
-                <span className={`font-mono-num text-xs font-medium ${subTextCls}`}>
-                Flick POS · Module {WORKFLOW_STEPS[activeStep].num}/04
-                </span>
-                <span
-                  className={`rounded-md border px-3 py-1 text-xs font-semibold ${
-                    isDark
-                      ? 'border-cyan-400/30 bg-cyan-500/15 text-cyan-300'
-                      : 'border-sky-200 bg-sky-50 text-sky-700'
-                  }`}
-                >
-                  {WORKFLOW_STEPS[activeStep].tag}
-                </span>
-              </div>
+          {/* Right photo panel with panning + glass Flick POS step card */}
+          <div className="relative min-h-[380px] overflow-hidden rounded-3xl border border-white/10 lg:col-span-7">
+            <img
+              src={HOW_IMG}
+              alt="Shopkeeper scanning a product at a warm-lit wooden counter"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out"
+              style={{ transform: `scale(1.14) translateX(${(activeStep - 1.5) * -3}%)` }}
+              onError={(e) => {
+                e.currentTarget.style.display = 'none'
+              }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#09090b]/90 via-[#09090b]/35 to-[#09090b]/25" />
 
-              <div className={`workflow-state-content mt-6 min-h-[260px] rounded-xl border p-6 ${innerBg}`}>
+            <div className="relative z-10 flex h-full items-center justify-center p-6 sm:p-10">
+              <div className="fp-glass w-full max-w-md rounded-2xl p-6 shadow-2xl">
                 {activeStep === 0 && (
                   <div className="space-y-4">
-                    <div
-                      className={`relative flex h-24 items-center justify-center overflow-hidden rounded-xl border ${
-                        isDark ? 'border-cyan-400/30 bg-[#09162B]' : 'border-sky-200 bg-white'
-                      }`}
-                    >
-                      <div
-                        className={`absolute inset-x-4 top-0 h-px ${isDark ? 'bg-sky-200' : 'bg-sky-700'}`}
-                      />
+                    <div className="relative flex h-24 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-black/40">
+                      <div className="fp-scan-beam absolute inset-x-5 top-0 h-[2px] bg-[#f3b27a]" />
                       <div className="flex gap-1">
-                        {[3, 1, 2, 4, 1, 3, 2, 1, 4, 2, 1, 3, 2].map((w, i) => (
-                          <div
-                            key={i}
-                            className={`h-12 ${isDark ? 'bg-cyan-100/90' : 'bg-slate-900'}`}
-                            style={{ width: `${w * 3}px` }}
-                          />
+                        {[3, 1, 2, 4, 1, 3, 2, 1, 4, 2, 1, 3].map((w, i) => (
+                          <div key={i} className="h-11 bg-white/90" style={{ width: `${w * 3}px` }} />
                         ))}
                       </div>
                     </div>
-                    <div
-                      className={`flex items-center justify-between rounded-xl border px-4 py-3 text-xs font-semibold ${
-                        isDark
-                          ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-200'
-                          : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                      }`}
-                    >
-                      <span>✓ Detected: 89010588 • Tata Toor Dal 1kg</span>
-                      <span>+1 Added</span>
+                    <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-3 text-xs font-medium text-emerald-200">
+                      ✓ Added: Tata Sampann Toor Dal (1 kg) · ₹170
                     </div>
                   </div>
                 )}
 
                 {activeStep === 1 && (
-                  <div className="space-y-4">
-                    <div
-                      className={`flex items-center justify-between rounded-xl border px-4 py-3 text-xs font-semibold ${
-                        isDark
-                          ? 'border-amber-400/30 bg-amber-500/15 text-amber-200'
-                          : 'border-amber-200 bg-amber-50 text-amber-800'
-                      }`}
-                    >
-                      <span>Network Status: Offline</span>
-                      <span>Local SQLite Active</span>
+                  <div className="space-y-3">
+                    <div className="rounded-xl border border-amber-400/30 bg-amber-500/15 px-4 py-2.5 text-xs font-semibold text-amber-200">
+                      No internet right now · Still billing normally
                     </div>
-                    <div className={`space-y-2 rounded-xl border p-4 text-xs ${innerTileBg}`}>
-                      <div className={`flex justify-between font-semibold ${headingCls}`}>
-                        <span>Bill #1048 (Saved Locally)</span>
-                        <span className={isDark ? 'text-emerald-300' : 'text-emerald-600'}>Queued for Sync</span>
-                      </div>
-                      <div className={`h-2 overflow-hidden rounded-sm ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
-                        <div className={`h-full w-full rounded-sm ${isDark ? 'bg-emerald-400' : 'bg-emerald-500'}`} />
-                      </div>
-                      <p className={subTextCls}>Auto-pushes to Cloud Firestore on reconnect.</p>
+                    <div className="rounded-xl border border-white/10 bg-black/35 p-4 text-xs">
+                      <p className="font-bold text-white">Bill #1048 saved safely on your phone</p>
+                      <p className="mt-1.5 text-[#f5f4f0]/65">Automatic backup runs the moment Wi-Fi or mobile data returns.</p>
                     </div>
                   </div>
                 )}
 
                 {activeStep === 2 && (
                   <div className="space-y-3">
-                    <div className={`rounded-xl border p-4 ${innerTileBg}`}>
-                      <p className={`text-xs font-semibold ${subTextCls}`}>Split Checkout Breakdown</p>
-                      <div className={`mt-3 flex h-4 overflow-hidden rounded-sm ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
-                        <div className={`w-[65%] ${isDark ? 'bg-emerald-400' : 'bg-emerald-500'}`} />
-                        <div className={`w-[35%] ${isDark ? 'bg-amber-400' : 'bg-amber-500'}`} />
-                      </div>
-                      <div className="mt-3 flex justify-between text-xs font-semibold">
-                        <span className={isDark ? 'text-emerald-300' : 'text-emerald-700'}>Paid Cash: ₹650</span>
-                        <span className={isDark ? 'text-amber-300' : 'text-amber-700'}>Udhaar Due: ₹350 → Khata</span>
-                      </div>
+                    <p className="text-xs font-semibold text-white/70">Bill ₹1,000 · Split Payment</p>
+                    <div className="flex h-3 overflow-hidden rounded-sm bg-white/10">
+                      <div className="w-[65%] bg-emerald-400" />
+                      <div className="w-[35%] bg-[#f3b27a]" />
                     </div>
-                    <div className={`rounded-xl border px-4 py-3 text-xs ${innerTileBg} ${subTextCls}`}>
-                      Ledger Note: <span className={`font-semibold ${headingCls}`}>Bill ₹1,000 | Paid ₹650 | Due ₹350</span>
+                    <div className="flex justify-between text-xs font-semibold tabular-nums">
+                      <span className="text-emerald-300">Paid today: ₹650</span>
+                      <span className="text-[#f3b27a]">Saved to Khata: ₹350</span>
                     </div>
                   </div>
                 )}
 
                 {activeStep === 3 && (
-                  <div className="space-y-3">
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className={`rounded-xl border p-4 ${innerTileBg}`}>
-                        <p className={`text-[11px] font-medium ${subTextCls}`}>Total Billed</p>
-                        <p className={`font-mono-num mt-1 text-2xl font-extrabold ${headingCls}`}>₹24,920</p>
-                      </div>
-                      <div
-                        className={`rounded-xl border p-4 ${
-                          isDark ? 'border-cyan-400/35 bg-cyan-500/15' : 'border-sky-200 bg-sky-50/70'
-                        }`}
-                      >
-                        <p className={`text-[11px] font-medium ${kickerCls}`}>Cash-in-Hand</p>
-                        <p className={`font-mono-num mt-1 text-2xl font-extrabold ${kickerCls}`}>₹18,450</p>
-                      </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="rounded-xl border border-white/10 bg-black/35 p-4">
+                      <p className="text-xs text-white/60">Total sales</p>
+                      <p className="tabular-nums mt-1 text-2xl font-bold text-white">₹24,920</p>
                     </div>
-                    <div className={`rounded-xl border px-4 py-3 text-xs font-medium ${innerTileBg} ${subTextCls}`}>
-                      Matches Staff Sales History, Counter Analytics &amp; Admin Analytics.
+                    <div className="rounded-xl border border-[#f3b27a]/40 bg-[#f3b27a]/15 p-4">
+                      <p className="text-xs text-[#f3b27a]">Cash in drawer</p>
+                      <p className="tabular-nums mt-1 text-2xl font-bold text-[#f3b27a]">₹18,450</p>
                     </div>
                   </div>
                 )}
               </div>
-
-              <div className="mt-5 flex items-center justify-between">
-                <div>
-                  <p className={`font-mono-num text-2xl font-extrabold ${headingCls}`}>
-                    {WORKFLOW_STEPS[activeStep].metric}
-                  </p>
-                  <p className={`text-xs ${subTextCls}`}>{WORKFLOW_STEPS[activeStep].metricLabel}</p>
-                </div>
-                <a
-                  href="#pricing"
-                  className={`rounded-lg px-4 py-2 text-xs font-bold transition ${
-                    isDark
-                      ? 'bg-cyan-400 text-slate-950 hover:bg-cyan-300'
-                      : 'bg-slate-950 text-white hover:bg-sky-600'
-                  }`}
-                >
-                  Deploy on Your Counter
-                </a>
-              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Capabilities Bento Grid */}
-      <section id="capabilities" className="mx-auto max-w-6xl px-6 py-20 [perspective:1200px]">
-        <div className="mb-12 max-w-2xl">
-          <p className={`text-xs font-semibold ${kickerCls}`}>Capabilities</p>
-          <h2 className={`mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl ${headingCls}`}>
-            Enterprise retail control, built into a crisp mobile POS.
-          </h2>
-        </div>
+      {/* 4. Scroll-Tilted Live Flick POS Interactive Preview */}
+      <section id="features" className="fp-preview-section relative overflow-hidden py-24">
+        <img
+          src={FEATURES_IMG}
+          alt=""
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none'
+          }}
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#09090b] via-[#09090b]/75 to-[#09090b]" />
 
-        <div className="bento-grid grid gap-5 md:grid-cols-6">
-          <div className={`bento-card flex flex-col justify-between rounded-2xl border p-7 transition md:col-span-3 ${cardBg}`}>
-            <div>
-              <span
-                className={`inline-block rounded-md border px-3 py-1 text-xs font-semibold ${
-                  isDark
-                    ? 'border-cyan-400/30 bg-cyan-500/15 text-cyan-300'
-                    : 'border-sky-200 bg-sky-50 text-sky-700'
-                }`}
-              >
-                Room SQLite + Firestore
-              </span>
-              <h3 className={`mt-4 text-xl font-bold ${headingCls}`}>Offline-First Architecture</h3>
-              <p className={`mt-2 text-sm leading-relaxed ${subTextCls}`}>
-                Room SQLite stores transactions on-device and syncs them to your Firestore workspace
-                when the connection is available.
-              </p>
-            </div>
-            <div className={`mt-5 space-y-2 rounded-xl border p-3.5 font-mono-num text-xs ${innerBg}`}>
-              <div className="flex items-center justify-between">
-                <span className={subTextCls}>Room SQLite Write (Bill #1048)</span>
-                <span className={`font-semibold ${isDark ? 'text-emerald-300' : 'text-emerald-700'}`}>Local write</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className={subTextCls}>Cloud Firestore Reconcile</span>
-                <span className={`font-semibold ${kickerCls}`}>On reconnect</span>
-              </div>
-            </div>
+        <div className="relative z-10 mx-auto max-w-6xl px-6 [perspective:1400px]">
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f3b27a]">Live Preview</p>
+            <h2 className="mt-3 text-3xl font-bold text-white sm:text-5xl">
+              Try your daily <span className="font-serif-display font-normal italic text-[#f3b27a]">shop counter.</span>
+            </h2>
+            <p className="mt-3 text-sm text-[#f5f4f0]/65 sm:text-base">
+              Add items, switch internet off, split bills with Khata, and check today’s drawer cash.
+            </p>
           </div>
 
-          <div className={`bento-card flex flex-col justify-between rounded-2xl border p-7 transition md:col-span-3 ${cardBg}`}>
-            <div>
-              <span
-                className={`inline-block rounded-md border px-3 py-1 text-xs font-semibold ${
-                  isDark
-                    ? 'border-amber-400/30 bg-amber-500/15 text-amber-300'
-                    : 'border-amber-200 bg-amber-50 text-amber-700'
-                }`}
-              >
-                Digital Khata Ledger
-              </span>
-              <h3 className={`mt-4 text-xl font-bold ${headingCls}`}>Partial Udhaar &amp; Auto-Posting</h3>
-              <p className={`mt-2 text-sm leading-relaxed ${subTextCls}`}>
-                Accept mixed Cash + Credit bills without manual math. Paid and due amounts are
-                tracked independently with clear transaction notes.
-              </p>
-            </div>
-            <div className={`mt-5 rounded-xl border p-3.5 ${innerBg}`}>
-              <div className={`flex h-2.5 overflow-hidden rounded-sm ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`}>
-                <div className={`w-[65%] ${isDark ? 'bg-emerald-400' : 'bg-emerald-500'}`} />
-                <div className={`w-[35%] ${isDark ? 'bg-amber-400' : 'bg-amber-500'}`} />
-              </div>
-              <div className="mt-2.5 flex justify-between font-mono-num text-[11px] font-semibold">
-                <span className={isDark ? 'text-emerald-300' : 'text-emerald-700'}>Paid: ₹650 (Cash-in-Hand)</span>
-                <span className={isDark ? 'text-amber-300' : 'text-amber-700'}>Due: ₹350 → Khata</span>
-              </div>
-            </div>
-          </div>
-
-          <div className={`bento-card flex flex-col justify-between rounded-2xl border p-7 transition md:col-span-2 ${cardBg}`}>
-            <div>
-              <span
-                className={`inline-block rounded-md border px-3 py-1 text-xs font-semibold ${
-                  isDark
-                    ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                }`}
-              >
-                ML Kit Vision
-              </span>
-              <h3 className={`mt-4 text-lg font-bold ${headingCls}`}>CameraX Barcode Scan</h3>
-              <p className={`mt-2 text-sm ${subTextCls}`}>
-                Zero external scanners needed. Instant SKU recognition directly from your device camera.
-              </p>
-            </div>
-            <div className={`mt-5 flex items-center justify-between rounded-xl border px-3.5 py-2.5 ${innerBg}`}>
-              <div className="flex gap-0.5">
-                {[2, 1, 3, 1, 2, 1, 3, 2, 1, 2].map((w, i) => (
-                  <div
-                    key={i}
-                    className={`h-6 ${isDark ? 'bg-cyan-200/90' : 'bg-slate-800'}`}
-                    style={{ width: `${w * 2}px` }}
-                  />
-                ))}
-              </div>
-              <span className={`font-mono-num text-[11px] font-semibold ${isDark ? 'text-emerald-300' : 'text-emerald-700'}`}>
-                ML Kit scan
-              </span>
-            </div>
-          </div>
-
-          <div className={`bento-card flex flex-col justify-between rounded-2xl border p-7 transition md:col-span-2 ${cardBg}`}>
-            <div>
-              <span
-                className={`inline-block rounded-md border px-3 py-1 text-xs font-semibold ${
-                  isDark
-                    ? 'border-sky-400/30 bg-sky-500/15 text-sky-300'
-                    : 'border-sky-200 bg-sky-50 text-sky-700'
-                }`}
-              >
-                Biometric Security
-              </span>
-              <h3 className={`mt-4 text-lg font-bold ${headingCls}`}>Role-Based Admin Locks</h3>
-              <p className={`mt-2 text-sm ${subTextCls}`}>
-                Protect sensitive analytics, inventory edits, and staff payouts with Android Biometric auth.
-              </p>
-            </div>
-            <div className={`mt-5 flex items-center justify-between rounded-xl border px-3.5 py-2.5 font-mono-num text-[11px] ${innerBg}`}>
-              <span className={`font-semibold ${subTextCls}`}>Admin Vault</span>
-              <span
-                className={`rounded-sm px-2 py-0.5 font-semibold ${
-                  isDark ? 'bg-sky-500/20 text-sky-300' : 'bg-sky-100 text-sky-800'
-                }`}
-              >
-                Biometric Locked
-              </span>
-            </div>
-          </div>
-
-          <div className={`bento-card flex flex-col justify-between rounded-2xl border p-7 transition md:col-span-2 ${cardBg}`}>
-            <div>
-              <span
-                className={`inline-block rounded-md border px-3 py-1 text-xs font-semibold ${
-                  isDark
-                    ? 'border-indigo-400/30 bg-indigo-500/15 text-indigo-300'
-                    : 'border-indigo-200 bg-indigo-50 text-indigo-700'
-                }`}
-              >
-                Gestural UI
-              </span>
-              <h3 className={`mt-4 text-lg font-bold ${headingCls}`}>Edge-to-edge retail screens</h3>
-              <p className={`mt-2 text-sm ${subTextCls}`}>
-                Built with Jetpack Compose, Haze surfaces and gesture-based navigation.
-              </p>
-            </div>
-            <div className="mt-5 grid grid-cols-3 gap-1.5 font-mono-num text-[10px] font-semibold">
-              {['POS', 'Khata', 'Stock', 'Staff', 'Charts', 'Admin'].map((screen) => (
-                <span key={screen} className={`rounded-sm border py-1 text-center ${innerBg} ${subTextCls}`}>
-                  {screen}
-                </span>
+          {/* Sliding Tab Bar */}
+          <div className="mx-auto mb-6 flex w-full max-w-xl overflow-x-auto rounded-full border border-white/10 bg-black/50 p-1 backdrop-blur-md sm:mb-8">
+            <div className="relative grid w-full min-w-[400px] grid-cols-5">
+              <div
+                className="pointer-events-none absolute inset-y-0 w-1/5 rounded-full bg-[#f5f4f0] transition-transform duration-300 ease-out"
+                style={{ transform: `translateX(${activeTabIdx * 100}%)` }}
+              />
+              {TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  className={`relative z-10 whitespace-nowrap rounded-full px-2 py-2 text-xs font-semibold transition ${
+                    tab === t.id ? 'text-[#09090b]' : 'text-[#f5f4f0]/70 hover:text-white'
+                  }`}
+                >
+                  {t.label}
+                </button>
               ))}
             </div>
           </div>
+
+          {/* Tilting App Window */}
+          <div className="fp-preview-tilt fp-glass mx-auto max-w-5xl rounded-3xl p-4 shadow-[0_40px_100px_rgba(0,0,0,0.65)] sm:p-6">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+              <div className="flex items-center gap-2.5">
+                <img src={flickLogo} alt="" className="h-6 w-6 rounded-md object-cover" />
+                <span className="text-xs font-bold text-white">Sharma General Store · Counter 1</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInternetOn(!internetOn)}
+                className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
+                  internetOn
+                    ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-200'
+                    : 'border-amber-400/35 bg-amber-500/15 text-amber-200'
+                }`}
+              >
+                {internetOn ? '● Internet on · Backed up' : '● No internet · Still billing'}
+              </button>
+            </div>
+
+            {tab === 'billing' && (
+              <div className="grid gap-5 lg:grid-cols-12">
+                <div className="lg:col-span-7">
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="text-xs font-semibold text-white/60">Current Bill ({items.length} items)</span>
+                    <button
+                      type="button"
+                      onClick={addItem}
+                      className="rounded-full bg-[#f3b27a] px-3.5 py-1.5 text-xs font-bold text-[#09090b] transition hover:bg-[#f6c59a]"
+                    >
+                      + Scan next item
+                    </button>
+                  </div>
+                  <div className="divide-y divide-white/10 rounded-2xl border border-white/10 bg-black/30 px-4">
+                    {items.map((item) => (
+                      <div key={item.id} className="flex items-center justify-between py-3.5 text-sm">
+                        <div>
+                          <p className="font-semibold text-white">{item.name}</p>
+                          <p className="tabular-nums text-xs text-white/50">{item.qty} × ₹{item.price}</p>
+                        </div>
+                        <span className="tabular-nums font-bold text-white">₹{item.qty * item.price}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-black/30 p-5 lg:col-span-5">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-white/60">Payment</span>
+                      <button
+                        type="button"
+                        onClick={() => setSplitBill(!splitBill)}
+                        className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-semibold text-[#f3b27a] hover:bg-white/10"
+                      >
+                        {splitBill ? 'Split with Khata' : 'Full Cash'}
+                      </button>
+                    </div>
+                    <div className="mt-5 space-y-3 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-white/65">Bill total</span>
+                        <span className="tabular-nums text-lg font-bold text-white">₹{total}</span>
+                      </div>
+                      <div className="flex justify-between text-emerald-300">
+                        <span>Paid today</span>
+                        <span className="tabular-nums font-semibold">₹{paidToday}</span>
+                      </div>
+                      <div className="flex justify-between border-t border-white/10 pt-3 text-[#f3b27a]">
+                        <span>Saved to Khata</span>
+                        <span className="tabular-nums font-semibold">₹{dueKhata}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-6 rounded-full bg-[#f5f4f0] py-2.5 text-center text-xs font-bold text-[#09090b]">
+                    {internetOn ? 'Save bill & back up' : 'Save bill on phone'}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {tab === 'khata' && (
+              <div className="grid gap-4 sm:grid-cols-3">
+                {[
+                  { name: 'Ramesh Agarwal', note: 'Paid ₹800 last week', due: '₹1,420' },
+                  { name: 'Suresh Traders', note: 'Payment due Friday', due: '₹3,850' },
+                  { name: 'Meena Sharma', note: 'Added from today’s bill', due: `₹${dueKhata || 207}` },
+                ].map((c) => (
+                  <div key={c.name} className="rounded-2xl border border-white/10 bg-black/30 p-5">
+                    <p className="font-bold text-white">{c.name}</p>
+                    <p className="tabular-nums mt-1.5 text-2xl font-bold text-[#f3b27a]">{c.due}</p>
+                    <p className="mt-1 text-xs text-white/55">{c.note}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {tab === 'stock' && (
+              <div className="grid gap-4 sm:grid-cols-3">
+                {[
+                  { name: 'Tata Toor Dal (1 kg)', qty: '42 packs left', status: 'In stock', cls: 'text-emerald-300' },
+                  { name: 'Fortune Oil (1 L)', qty: '6 bottles left', status: 'Running low', cls: 'text-amber-300' },
+                  { name: 'Amul Gold Milk', qty: '3 packs left', status: 'Order soon', cls: 'text-rose-300' },
+                ].map((s) => (
+                  <div key={s.name} className="rounded-2xl border border-white/10 bg-black/30 p-5">
+                    <p className={`text-xs font-semibold ${s.cls}`}>{s.status}</p>
+                    <p className="mt-2 font-bold text-white">{s.name}</p>
+                    <p className="mt-1 text-xs text-white/55">{s.qty}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {tab === 'cash' && (
+              <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setDrawerOnly(!drawerOnly)}
+                    className="rounded-full border border-[#f3b27a]/40 bg-[#f3b27a]/15 px-4 py-2 text-xs font-semibold text-[#f3b27a]"
+                  >
+                    Switch to {drawerOnly ? 'Total sales' : 'Cash in drawer'}
+                  </button>
+                  <p className="mt-3 text-sm text-white/65">
+                    Showing {drawerOnly ? 'physical cash expected in your drawer.' : 'all billed sales including Khata and online.'}
+                  </p>
+                </div>
+                <p className="tabular-nums text-5xl font-bold text-white">{drawerOnly ? '₹18,450' : '₹24,920'}</p>
+              </div>
+            )}
+
+            {tab === 'staff' && (
+              <div className="grid gap-4 sm:grid-cols-3">
+                {[
+                  { role: 'Shop Owner', access: 'Full control · Fingerprint locked' },
+                  { role: 'Counter Staff', access: 'Billing, scanning & receipts' },
+                  { role: 'Store Manager', access: 'Stock updates & daily totals' },
+                ].map((r) => (
+                  <div key={r.role} className="rounded-2xl border border-white/10 bg-black/30 p-5">
+                    <p className="font-bold text-white">{r.role}</p>
+                    <p className="mt-1.5 text-xs text-white/60">{r.access}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
-      {/* Store formats */}
-      <section
-        className={`retail-band border-y py-20 ${
-          isDark ? 'border-cyan-300/15 bg-[#071122]' : 'border-slate-200 bg-white'
-        }`}
-      >
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div className="max-w-2xl">
-              <p className={`text-xs font-semibold ${kickerCls}`}>
-                Store formats
-              </p>
-              <h2 className={`mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl ${headingCls}`}>
-                Billing and stock tools for the way local retail works.
-              </h2>
-            </div>
-          </div>
+      {/* Comparison Table */}
+      <section className="mx-auto max-w-6xl px-6 py-20">
+        <div className="mb-10 max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f3b27a]">Why shops switch</p>
+          <h2 className="mt-3 text-3xl font-bold text-white sm:text-4xl">
+            Paper registers vs <span className="font-serif-display font-normal italic text-[#f3b27a]">Flick POS</span>
+          </h2>
+        </div>
 
-          <div className="retail-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                title: 'Kirana & Supermarkets',
-                desc: 'Fast rush-hour scanning, loose-item billing, and neighborhood monthly Khata settlements.',
-                stat: 'Daily billing',
-              },
-              {
-                title: 'Pharmacies & Wellness',
-                desc: 'Batch-level SKU lookup, low-stock alerts, and instant customer credit history.',
-                stat: 'Stock control',
-              },
-              {
-                title: 'Hardware & Electronics',
-                desc: 'High-ticket Partial Udhaar tracking with paid vs due breakdown on every invoice.',
-                stat: 'Customer credit',
-              },
-              {
-                title: 'Multi-Outlet Franchises',
-                desc: 'Centralized Admin Analytics with Staff Sales History and multi-tenant Firestore sync.',
-                stat: 'Multiple outlets',
-              },
-            ].map((ind) => (
-              <div key={ind.title} className={`retail-card rounded-2xl border p-6 ${innerBg}`}>
-                <p className={`text-xs font-medium ${kickerCls}`}>{ind.stat}</p>
-                <h3 className={`mt-2.5 text-base font-bold ${headingCls}`}>{ind.title}</h3>
-                <p className={`mt-2 text-sm leading-relaxed ${subTextCls}`}>{ind.desc}</p>
+        <div className="fp-glass overflow-hidden rounded-2xl">
+          <div className="hidden grid-cols-3 border-b border-white/10 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-[#f3b27a] sm:grid">
+            <span>Daily task</span>
+            <span>Old way</span>
+            <span>With Flick POS</span>
+          </div>
+          <div className="divide-y divide-white/10">
+            {COMPARISON.map((r) => (
+              <div key={r.task} className="grid gap-2 px-6 py-4 text-sm sm:grid-cols-3 sm:gap-4">
+                <p className="font-semibold text-white">{r.task}</p>
+                <p className="text-white/45">{r.old}</p>
+                <p className="font-medium text-emerald-300">✓ {r.now}</p>
               </div>
             ))}
           </div>
-
         </div>
       </section>
 
-      {/* SaaS pricing */}
-      <section id="pricing" className="mx-auto max-w-6xl px-6 py-20 [perspective:1200px]">
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className={`text-xs font-semibold ${kickerCls}`}>Pricing</p>
-            <h2 className={`mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl ${headingCls}`}>
-              Predictable pricing per store counter.
-            </h2>
+      {/* 5. Pricing with Monthly/Yearly Animated Counter & Spotlight */}
+      <section id="pricing" className="mx-auto max-w-6xl px-6 py-24">
+        <div className="mx-auto mb-12 max-w-2xl text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f3b27a]">Pricing</p>
+          <h2 className="mt-3 text-3xl font-bold text-white sm:text-5xl">
+            Free to start. <span className="font-serif-display font-normal italic text-[#f3b27a]">Simple</span> when you grow.
+          </h2>
+          <p className="mt-3 text-sm text-[#f5f4f0]/65 sm:text-base">
+            No hidden charges, no forced hardware, and no complicated contracts.
+          </p>
+
+          <div className="mt-7 inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] p-1 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setYearly(false)}
+              className={`rounded-full px-4 py-1.5 transition ${!yearly ? 'bg-[#f5f4f0] text-[#09090b]' : 'text-white/65 hover:text-white'}`}
+            >
+              Monthly
+            </button>
+            <button
+              type="button"
+              onClick={() => setYearly(true)}
+              className={`rounded-full px-4 py-1.5 transition ${yearly ? 'bg-[#f5f4f0] text-[#09090b]' : 'text-white/65 hover:text-white'}`}
+            >
+              Yearly <span className="ml-1 text-emerald-500">Save 20%</span>
+            </button>
           </div>
         </div>
 
-        <div className="pricing-grid mt-10 grid gap-6 md:grid-cols-3">
-          {[
-            {
-              name: 'Starter Store',
-              price: '₹99',
-              unit: '/mo',
-              desc: 'For single-counter retail shops moving to smart digital billing.',
-              features: [
-                '1 Store Counter',
-                'Offline-first POS & Room SQLite',
-                'ML Kit Barcode Scanner',
-                'Digital Khata & Udhaar Ledger',
-              ],
-              featured: false,
-            },
-            {
-              name: 'Growth Retail',
-              price: '₹399',
-              unit: '/mo',
-              desc: 'For growing stores needing multi-staff, analytics & cloud sync.',
-              features: [
-                'Up to 5 Counters',
-                'Real-time Cloud Firestore Sync',
-                'Split Cash & Partial Udhaar',
-                'Total vs Cash-in-Hand Analytics',
-              ],
-              featured: true,
-            },
-            {
-              name: 'Enterprise Franchise',
-              price: 'Custom',
-              unit: '',
-              desc: 'For multi-city franchises requiring custom governance & SLAs.',
-              features: [
-                'Unlimited Counters & Tenants',
-                'Biometric Admin Controls',
-                'Dedicated Firestore & Backup',
-                '24/7 Priority Onboarding',
-              ],
-              featured: false,
-            },
-          ].map((plan) => (
-            <div
-              key={plan.name}
-              className={`pricing-card ${plan.featured ? 'plan-card-featured' : ''} flex flex-col justify-between rounded-2xl border p-8 transition ${
-                plan.featured
-                  ? isDark
-                    ? 'border-cyan-400 bg-gradient-to-b from-cyan-500/15 to-[#0A1528] shadow-2xl shadow-cyan-500/15 ring-1 ring-cyan-400/50'
-                    : 'border-sky-600 bg-white shadow-2xl shadow-sky-600/10 ring-1 ring-sky-600'
-                  : cardBg
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <h3 className={`text-lg font-bold ${headingCls}`}>{plan.name}</h3>
-                  {plan.featured && (
-                    <span
-                      className={`rounded-md px-3 py-0.5 text-[11px] font-bold ${
-                        isDark ? 'bg-cyan-400 text-slate-950' : 'bg-sky-600 text-white'
-                      }`}
-                    >
-                      Most Popular
-                    </span>
-                  )}
-                </div>
-                <div className="mt-5 flex items-baseline gap-1">
-                  <span className={`font-mono-num text-4xl font-extrabold ${headingCls}`}>
-                    {plan.price}
-                  </span>
-                  <span className={`text-sm font-medium ${subTextCls}`}>{plan.unit}</span>
-                </div>
-                <p className={`mt-2.5 text-sm ${subTextCls}`}>{plan.desc}</p>
-                <ul className={`mt-6 space-y-3 text-sm ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                  {plan.features.map((feat) => (
-                    <li key={feat} className="flex items-center gap-2.5">
-                      <span
-                        className={`flex h-5 w-5 items-center justify-center rounded-sm text-xs font-bold ${
-                          isDark ? 'bg-cyan-500/20 text-cyan-300' : 'bg-emerald-100 text-emerald-700'
-                        }`}
-                      >
-                        ✓
-                      </span>
-                      {feat}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <a
-                href="#cta"
-                className={`mt-8 block rounded-lg py-3 text-center text-sm font-bold transition ${
-                  plan.featured
-                    ? isDark
-                      ? 'bg-cyan-400 text-slate-950 shadow-lg shadow-cyan-500/20 hover:bg-cyan-300'
-                      : 'bg-sky-600 text-white shadow-md shadow-sky-600/20 hover:bg-sky-700'
-                    : isDark
-                    ? 'border border-cyan-300/25 bg-[#060E1C] text-white hover:border-cyan-300/60'
-                    : 'border border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100'
+        <div className="fp-plans-grid grid items-stretch gap-6 md:grid-cols-3">
+          {PLANS.map((p) => {
+            const perMonth = yearly ? Math.round(p.monthly * 0.8) : p.monthly
+            return (
+              <div
+                key={p.id}
+                data-featured={p.featured ? 'true' : undefined}
+                onMouseMove={onSpotMove}
+                className={`fp-plan-card fp-spot-card flex flex-col justify-between rounded-3xl border ${
+                  p.featured
+                    ? 'border-white/25 bg-[#f5f4f0] text-[#09090b] shadow-[0_30px_80px_rgba(243,178,122,0.16)]'
+                    : 'border-white/10 bg-[#111216] text-white'
                 }`}
               >
-                {plan.price === 'Custom' ? 'Contact Sales' : 'Start 14-Day Free Trial'}
-              </a>
+                <div>
+                  {p.featured && (
+                    <div className="relative h-11 overflow-hidden">
+                      <img src={RIBBON_IMG} alt="" className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-r from-[#23252d]/80 via-[#4a423b]/60 to-[#23252d]/80 text-xs font-semibold text-white">
+                        Best for most shops
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="p-8">
+                    <h3 className="text-xl font-bold">{p.name}</h3>
+                    <p className={`mt-1.5 text-sm ${p.featured ? 'text-black/60' : 'text-white/55'}`}>{p.blurb}</p>
+
+                    <div className="mt-6 flex items-baseline gap-2.5">
+                      <span className="tabular-nums text-5xl font-bold">
+                        <AnimatedRupee value={perMonth} />
+                      </span>
+                      <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${p.featured ? 'bg-black/10 text-black/80' : 'bg-white/10 text-white/75'}`}>
+                        {p.unit}
+                      </span>
+                    </div>
+                    <p className={`mt-1.5 text-xs ${p.featured ? 'text-black/50' : 'text-white/45'}`}>
+                      {yearly ? `per month, ₹${(perMonth * 12).toLocaleString('en-IN')} billed yearly` : 'per month, billed monthly'}
+                    </p>
+
+                    <ul className={`mt-7 space-y-3 border-t pt-6 text-sm ${p.featured ? 'border-black/10' : 'border-white/10'}`}>
+                      {p.features.map((f) => (
+                        <li key={f} className="flex items-center gap-2.5">
+                          <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-sm text-[10px] font-bold ${p.featured ? 'bg-[#09090b] text-white' : 'bg-white/15 text-[#f3b27a]'}`}>
+                            ✓
+                          </span>
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="px-8 pb-8">
+                  <a
+                    href="#cta"
+                    className={`block rounded-full py-3 text-center text-sm font-semibold transition ${
+                      p.featured
+                        ? 'bg-[#09090b] text-white hover:bg-[#1e1f24]'
+                        : 'bg-[#f5f4f0] text-[#09090b] hover:bg-[#f3b27a]'
+                    }`}
+                  >
+                    {p.cta}
+                  </a>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* 6. Featured Cycling Testimonials */}
+      <section id="stories" className="mx-auto max-w-6xl px-6 py-20">
+        <div className="mb-12 max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f3b27a]">Shop stories</p>
+          <h2 className="mt-3 text-3xl font-bold text-white sm:text-5xl">
+            Trusted by everyday <span className="font-serif-display font-normal italic text-[#f3b27a]">shop owners.</span>
+          </h2>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="fp-glass flex flex-col justify-between rounded-3xl p-8 sm:p-10 lg:col-span-7">
+            <blockquote key={activeQuote} className="font-serif-display text-2xl leading-snug text-white sm:text-4xl">
+              “{featuredQuote.quote}”
+            </blockquote>
+            <div className="mt-8 flex items-center justify-between border-t border-white/10 pt-5">
+              <div>
+                <p className="text-sm font-bold text-white">{featuredQuote.name}</p>
+                <p className="text-xs text-white/55">{featuredQuote.role}</p>
+              </div>
+              <span className="rounded-full border border-[#f3b27a]/40 bg-[#f3b27a]/15 px-3 py-1 text-xs font-semibold text-[#f3b27a]">
+                {featuredQuote.tag}
+              </span>
             </div>
-          ))}
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+            {TESTIMONIALS.map((t, i) => (
+              <button
+                key={t.name}
+                type="button"
+                onClick={() => setActiveQuote(i)}
+                className={`rounded-2xl border p-4 text-left transition ${
+                  i === activeQuote
+                    ? 'border-[#f3b27a]/50 bg-white/[0.08]'
+                    : 'border-white/10 bg-white/[0.02] opacity-70 hover:opacity-100'
+                }`}
+              >
+                <p className="text-sm font-bold text-white">{t.name}</p>
+                <p className="text-xs text-white/55">{t.role}</p>
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="mx-auto max-w-4xl px-6 py-20">
-        <div className="text-center">
-          <p className={`text-xs font-bold uppercase tracking-widest ${kickerCls}`}>FAQ</p>
-          <h2 className={`mt-2 text-3xl font-extrabold tracking-tight ${headingCls}`}>
-            Frequently Asked Questions
-          </h2>
-        </div>
-
-        <div className="mt-10 space-y-3">
+      <section id="faq" className="mx-auto max-w-3xl px-6 py-20">
+        <h2 className="text-center text-3xl font-bold text-white sm:text-4xl">Common questions</h2>
+        <div className="mt-10 divide-y divide-white/10 border-y border-white/10">
           {FAQS.map((item, idx) => (
-            <div key={item.q} className={`rounded-xl border ${cardBg}`}>
+            <div key={item.q}>
               <button
+                type="button"
                 onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                className={`flex w-full items-center justify-between px-6 py-4 text-left text-sm font-bold ${headingCls}`}
+                className="flex w-full items-center justify-between py-5 text-left text-sm font-semibold text-white"
               >
-                {item.q}
-                <span className={`ml-4 text-lg font-medium ${kickerCls}`}>
-                  {openFaq === idx ? '−' : '+'}
-                </span>
+                <span>{item.q}</span>
+                <span className="ml-4 text-lg text-[#f3b27a]">{openFaq === idx ? '−' : '+'}</span>
               </button>
               {openFaq === idx && (
-                <p
-                  className={`border-t px-6 py-4 text-sm leading-relaxed ${
-                    isDark ? 'border-cyan-300/10 text-slate-400' : 'border-slate-100 text-slate-600'
-                  }`}
-                >
-                  {item.a}
-                </p>
+                <p className="pb-5 pr-8 text-sm leading-relaxed text-[#f5f4f0]/65">{item.a}</p>
               )}
             </div>
           ))}
         </div>
       </section>
 
-      {/* Contact */}
+      {/* 7. Window-Opening CTA with Alpine Pennant Flags */}
       <section id="cta" className="mx-auto max-w-6xl px-6 pb-20 pt-6">
-        <div className="site-cta-surface relative overflow-hidden rounded-2xl border p-10 text-center md:p-16">
-          <div className="relative z-10">
-            <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-              See Flick POS at your counter.
+        <div className="fp-cta-window relative overflow-hidden rounded-[28px] border border-white/15 px-6 py-20 text-center sm:px-12 sm:py-24">
+          <img
+            src={CTA_IMG}
+            alt="Minimalist neighborhood retail store at twilight"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-80"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none'
+            }}
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#09090b]/55 via-[#09090b]/50 to-[#09090b]/85" />
+
+          {/* Subtle fluttering flags string */}
+          <svg className="pointer-events-none absolute inset-x-0 top-0 h-28 w-full opacity-80" viewBox="0 0 1200 110" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+            <path d="M-20 18 Q 600 72 1220 14" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="1.2" />
+            {['#3b82f6', '#f5f4f0', '#ef4444', '#10b981', '#eab308'].flatMap((c, ci) =>
+              [0, 1, 2].map((j) => {
+                const idx = j * 5 + ci
+                const x = 60 + idx * 74
+                const t = x / 1200
+                const y = (1 - t) * (1 - t) * 18 + 2 * (1 - t) * t * 72 + t * t * 14
+                return (
+                  <g key={`${ci}-${j}`} transform={`translate(${x} ${y})`}>
+                    <path className="fp-flag" style={{ animationDelay: `${idx * 0.2}s` }} d="M-11 0 H11 L10 26 L-10 27 Z" fill={c} opacity="0.88" />
+                  </g>
+                )
+              })
+            )}
+          </svg>
+
+          <div className="relative z-10 mx-auto max-w-2xl">
+            <h2 className="text-3xl font-bold text-white sm:text-5xl">
+              Ready to make billing <span className="font-serif-display font-normal italic text-[#f3b27a]">effortless?</span>
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-sm sm:text-base">
-              Experience offline-first billing, automated Khata tracking, and real-time multi-store
-              Cloud Firestore sync with Flick POS.
+            <p className="mx-auto mt-4 max-w-lg text-sm text-[#f5f4f0]/80 sm:text-base">
+              Start free on your counter today—fast bills, clean Khata, and automatic backup ready in minutes.
             </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-4">
-              <a
-                href="mailto:hello@flickpos.in"
-                className="site-cta-primary rounded-lg px-7 py-3 text-sm font-semibold"
-              >
-                Request Live Demo
+            <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+              <a href="mailto:admin.flickpos@gmail.com" className="rounded-full bg-[#f5f4f0] px-7 py-3 text-sm font-semibold text-[#09090b] transition hover:bg-[#f3b27a]">
+                Get Flick POS free
               </a>
-              <a
-                href="#preview"
-                className="site-cta-secondary rounded-lg border px-7 py-3 text-sm font-medium"
-              >
-                Back to Simulator
+              <a href="#features" className="rounded-full border border-white/30 bg-black/40 px-7 py-3 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/10">
+                Try live counter
               </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Multi-Column Footer */}
-      <footer
-        className={`border-t py-14 ${
-          isDark ? 'border-cyan-300/15 bg-[#040914]' : 'border-slate-200 bg-white'
-        }`}
-      >
+      {/* 8. Footer with Giant Rising Serif Wordmark */}
+      <footer className="fp-footer relative overflow-hidden border-t border-white/10 bg-[#09090b] pt-16">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <div className={`flex items-center gap-2 text-base font-bold ${headingCls}`}>
-              <img
-                src={flickLogo}
-                alt="Flick POS"
-                className={`h-7 w-7 shrink-0 rounded-md border object-cover ${
-                  isDark ? 'border-cyan-400/40' : 'border-sky-200'
-                }`}
-              />
-              Flick POS
+            <div className="flex items-center gap-2 text-base font-bold text-white">
+              <img src={flickLogo} alt="" className="h-6 w-6 rounded-md object-cover" />
+              <span>Flick POS</span>
             </div>
-            <p className={`mt-3 text-xs leading-relaxed ${subTextCls}`}>
-              Offline-first multi-tenant Point-of-Sale, inventory management, and digital Khata
-              software engineered for modern retail &amp; franchises.
+            <p className="mt-3 text-xs leading-relaxed text-[#f5f4f0]/55">
+              Simple billing, stock tracking and digital Khata built for everyday retail shops.
             </p>
           </div>
-
           <div>
-            <h4 className={`text-xs font-bold uppercase tracking-wider ${kickerCls}`}>Product</h4>
-            <ul className={`mt-3 space-y-2 text-xs ${subTextCls}`}>
-              <li><a href="#preview" className={isDark ? 'hover:text-white' : 'hover:text-slate-950'}>Interactive Simulator</a></li>
-              <li><a href="#workflow" className={isDark ? 'hover:text-white' : 'hover:text-slate-950'}>Scroll Workflow</a></li>
-              <li><a href="#capabilities" className={isDark ? 'hover:text-white' : 'hover:text-slate-950'}>Capabilities</a></li>
-              <li><a href="#pricing" className={isDark ? 'hover:text-white' : 'hover:text-slate-950'}>SaaS Pricing</a></li>
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#f3b27a]">Product</h4>
+            <ul className="mt-3 space-y-2 text-xs text-[#f5f4f0]/60">
+              <li><a href="#how" className="hover:text-white">How it works</a></li>
+              <li><a href="#features" className="hover:text-white">Live preview</a></li>
+              <li><a href="#pricing" className="hover:text-white">Pricing</a></li>
+              <li><a href="#faq" className="hover:text-white">FAQ</a></li>
             </ul>
           </div>
-
           <div>
-            <h4 className={`text-xs font-bold uppercase tracking-wider ${kickerCls}`}>Architecture</h4>
-            <ul className={`mt-3 space-y-2 font-mono-num text-xs ${subTextCls}`}>
-              <li>Room SQLite (Schema v7)</li>
-              <li>Cloud Firestore Sync</li>
-              <li>CameraX + Google ML Kit</li>
-              <li>Android 7.0+ (API 24–37)</li>
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#f3b27a]">For Shops</h4>
+            <ul className="mt-3 space-y-2 text-xs text-[#f5f4f0]/60">
+              <li>Kirana &amp; Grocery</li>
+              <li>Medical &amp; Pharmacy</li>
+              <li>Supermarkets</li>
+              <li>Hardware &amp; Apparel</li>
             </ul>
           </div>
-
           <div>
-            <h4 className={`text-xs font-bold uppercase tracking-wider ${kickerCls}`}>Contact</h4>
-            <ul className={`mt-3 space-y-2 text-xs ${subTextCls}`}>
-              <li><a href="mailto:hello@flickpos.in" className={isDark ? 'hover:text-white' : 'hover:text-slate-950'}>hello@flickpos.in</a></li>
-              <li><a href="#faq" className={isDark ? 'hover:text-white' : 'hover:text-slate-950'}>Technical FAQ</a></li>
-              <li><a href="#cta" className={isDark ? 'hover:text-white' : 'hover:text-slate-950'}>Request Live Demo</a></li>
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#f3b27a]">Support</h4>
+            <ul className="mt-3 space-y-2 text-xs text-[#f5f4f0]/60">
+              <li><a href="mailto:admin.flickpos@gmail.com" className="hover:text-white">admin.flickpos@gmail.com</a></li>
+              <li><a href="https://github.com/Flick-Works" target="_blank" rel="noreferrer" className="hover:text-white">GitHub</a></li>
+              <li><a href="#cta" className="hover:text-white">Start free</a></li>
             </ul>
           </div>
         </div>
 
-        <div
-          className={`mx-auto mt-10 flex max-w-6xl flex-col items-center justify-between gap-3 border-t px-6 pt-6 text-xs sm:flex-row ${
-            isDark ? 'border-cyan-300/10 text-slate-500' : 'border-slate-100 text-slate-500'
-          }`}
-        >
+        <div className="overflow-hidden px-3 pt-12 text-center sm:px-4 sm:pt-14">
+          <p className="fp-footer-wordmark font-serif-display select-none text-[clamp(3.6rem,17vw,14rem)] leading-[0.82] text-white/90">
+            Flick POS
+          </p>
+        </div>
+
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-white/10 px-6 py-6 text-xs text-white/45 sm:flex-row">
           <p>© {new Date().getFullYear()} Flick Works. All rights reserved.</p>
-          <p className="font-mono-num">Billing · Inventory · Khata</p>
+          <div className="flex items-center gap-4">
+            <a href="https://github.com/Flick-Works" target="_blank" rel="noreferrer" className="hover:text-white">GitHub</a>
+            <a href="mailto:admin.flickpos@gmail.com" className="hover:text-white">admin.flickpos@gmail.com</a>
+          </div>
         </div>
       </footer>
     </div>
