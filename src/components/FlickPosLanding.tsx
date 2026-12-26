@@ -525,7 +525,7 @@ export default function FlickPosLanding() {
           <div className="fp-hero-copy relative z-10 flex w-full flex-col items-center justify-center px-4 py-24 text-center sm:px-6 sm:pt-20">
             <div className="fp-eyebrow mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-[11px] font-medium text-[#f5f4f0]/90 backdrop-blur-md sm:mb-6 sm:px-3.5 sm:text-xs">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#f3b27a]" />
-              <span>Made for Indian shops · Works without internet</span>
+              <span>Private beta testing · Not publicly available yet — stay tuned</span>
             </div>
 
             <h1 className="max-w-4xl text-[34px] font-bold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-[72px]">
@@ -552,16 +552,18 @@ export default function FlickPosLanding() {
 
             <div className="fp-hero-sub mt-9 flex flex-wrap items-center justify-center gap-3.5">
               <a
-                href="#pricing"
+                href="mailto:admin.flickpos@gmail.com?subject=Flick%20POS%20Free%20Beta%20Request"
                 className="rounded-full bg-[#f5f4f0] px-6 py-3 text-sm font-semibold text-[#09090b] transition hover:bg-[#f3b27a]"
               >
-                Start free — ₹0/month
+                Request free beta
               </a>
               <a
-                href="#features"
+                href="https://www.instagram.com/vansh._.patel31/"
+                target="_blank"
+                rel="noreferrer"
                 className="rounded-full border border-white/25 bg-black/35 px-6 py-3 text-sm font-medium text-white backdrop-blur-md transition hover:border-white/50 hover:bg-white/10"
               >
-                Try the live register ↓
+                Msg on Instagram
               </a>
             </div>
           </div>
@@ -1138,14 +1140,15 @@ export default function FlickPosLanding() {
               Ready to make billing <span className="font-serif-display font-normal italic text-[#f3b27a]">effortless?</span>
             </h2>
             <p className="mx-auto mt-4 max-w-lg text-sm text-[#f5f4f0]/80 sm:text-base">
-              Start free on your counter today—fast bills, clean Khata, and automatic backup ready in minutes.
+              Flick POS is currently in beta testing and not publicly available yet. Request free
+              beta access or message on Instagram — stay tuned!
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-              <a href="mailto:admin.flickpos@gmail.com" className="rounded-full bg-[#f5f4f0] px-7 py-3 text-sm font-semibold text-[#09090b] transition hover:bg-[#f3b27a]">
-                Get Flick POS free
+              <a href="mailto:admin.flickpos@gmail.com?subject=Flick%20POS%20Free%20Beta%20Request" className="rounded-full bg-[#f5f4f0] px-7 py-3 text-sm font-semibold text-[#09090b] transition hover:bg-[#f3b27a]">
+                Request free beta
               </a>
-              <a href="#features" className="rounded-full border border-white/30 bg-black/40 px-7 py-3 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/10">
-                Try live counter
+              <a href="https://www.instagram.com/vansh._.patel31/" target="_blank" rel="noreferrer" className="rounded-full border border-white/30 bg-black/40 px-7 py-3 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/10">
+                Msg on Instagram
               </a>
             </div>
           </div>
